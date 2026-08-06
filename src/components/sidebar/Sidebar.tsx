@@ -9,7 +9,7 @@ export function Sidebar() {
   const activeCaseId = useStore((s) => s.activeCaseId);
   const setActiveCase = useStore((s) => s.setActiveCase);
   const deleteCase = useStore((s) => s.deleteCase);
-  const entityTypes = useStore((s) => s.entityTypes);
+  const entityTypes = useStore((s) => s.cases.find((c) => c.id === s.activeCaseId)?.entityTypes ?? []);
   const addEntity = useStore((s) => s.addEntity);
   const searchQuery = useStore((s) => s.searchQuery);
   const setSearchQuery = useStore((s) => s.setSearchQuery);
@@ -32,7 +32,7 @@ export function Sidebar() {
 
       <div className="border-b border-neutral-200 p-3 dark:border-neutral-700">
         <div className="mb-2 flex items-center justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Cases</span>
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Boards</span>
           <button
             onClick={() => setNewCaseOpen(true)}
             className="rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
@@ -57,7 +57,7 @@ export function Sidebar() {
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    if (confirm(`Delete case "${c.name}"? This removes all its entities and connections.`)) {
+                    if (confirm(`Delete board "${c.name}"? This removes all its entities and connections.`)) {
                       deleteCase(c.id);
                     }
                   }}
@@ -75,6 +75,11 @@ export function Sidebar() {
         <span className="mb-2 block text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
           Add to board
         </span>
+        {entityTypes.length === 0 && (
+          <p className="text-xs text-neutral-400">
+            No entity types yet. Add some in <span className="font-medium">Board configuration</span>.
+          </p>
+        )}
         <div className="space-y-1">
           {entityTypes.map((type) => {
             const Icon = ICONS[type.icon];

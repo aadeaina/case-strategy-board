@@ -14,7 +14,9 @@ export function RelationshipEdge({
   selected,
 }: EdgeProps<RelationshipFlowEdge>) {
   const connection = data!.connection;
-  const relType = useStore((s) => s.relationshipTypes.find((r) => r.id === connection.relationshipTypeId));
+  const relType = useStore((s) =>
+    s.cases.find((c) => c.id === connection.caseId)?.relationshipTypes.find((r) => r.id === connection.relationshipTypeId),
+  );
   const color = relType?.color ?? '#64748b';
 
   const [edgePath, labelX, labelY] = getBezierPath({

@@ -11,7 +11,9 @@ export function ConnectionModal({
   targetId: string;
   onDone: () => void;
 }) {
-  const relationshipTypes = useStore((s) => s.relationshipTypes);
+  const relationshipTypes = useStore(
+    (s) => s.cases.find((c) => c.id === s.activeCaseId)?.relationshipTypes ?? [],
+  );
   const entities = useStore((s) => s.entities);
   const addConnection = useStore((s) => s.addConnection);
   const updateConnection = useStore((s) => s.updateConnection);

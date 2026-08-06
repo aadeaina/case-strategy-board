@@ -1,60 +1,6 @@
 import { v4 as uuid } from 'uuid';
-import type {
-  CaseRecord,
-  ConnectionRecord,
-  EntityRecord,
-  EntityTypeConfig,
-  RelationshipTypeConfig,
-} from './types';
-
-export const DEFAULT_ENTITY_TYPES: EntityTypeConfig[] = [
-  {
-    id: 'person',
-    name: 'Person',
-    color: '#3b82f6',
-    icon: 'user',
-    fields: [
-      { key: 'role', label: 'Role in case' },
-      { key: 'lastKnownAddress', label: 'Last known address' },
-    ],
-  },
-  {
-    id: 'location',
-    name: 'Location',
-    color: '#22c55e',
-    icon: 'map-pin',
-    fields: [{ key: 'address', label: 'Address' }],
-  },
-  {
-    id: 'event',
-    name: 'Event',
-    color: '#f59e0b',
-    icon: 'calendar',
-    fields: [{ key: 'time', label: 'Time' }],
-  },
-  {
-    id: 'evidence',
-    name: 'Evidence',
-    color: '#ef4444',
-    icon: 'fingerprint',
-    fields: [{ key: 'caseNumber', label: 'Evidence #' }],
-  },
-  {
-    id: 'organization',
-    name: 'Organization',
-    color: '#a855f7',
-    icon: 'building-2',
-    fields: [],
-  },
-];
-
-export const DEFAULT_RELATIONSHIP_TYPES: RelationshipTypeConfig[] = [
-  { id: 'associate', name: 'Associate of', color: '#64748b', dashed: false, directional: false },
-  { id: 'alibi', name: 'Alibi for', color: '#22c55e', dashed: true, directional: true },
-  { id: 'owns', name: 'Owns', color: '#3b82f6', dashed: false, directional: true },
-  { id: 'present-at', name: 'Present at', color: '#f59e0b', dashed: false, directional: true },
-  { id: 'suspect-in', name: 'Suspect in', color: '#ef4444', dashed: false, directional: true },
-];
+import type { CaseRecord, ConnectionRecord, EntityRecord } from './types';
+import { getPreset } from './presets';
 
 export function seedDemoCase(): {
   cases: CaseRecord[];
@@ -64,6 +10,7 @@ export function seedDemoCase(): {
   const caseId = 'demo-case';
   const now = new Date().toISOString();
   const officer = 'Det. R. Alvarez';
+  const preset = getPreset('investigation')!;
 
   const cases: CaseRecord[] = [
     {
@@ -71,6 +18,8 @@ export function seedDemoCase(): {
       name: 'Operation Nightfall',
       description: 'Multi-suspect fraud & disappearance case, downtown precinct.',
       createdAt: now,
+      entityTypes: preset.entityTypes,
+      relationshipTypes: preset.relationshipTypes,
     },
   ];
 

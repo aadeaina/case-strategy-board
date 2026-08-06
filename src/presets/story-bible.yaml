@@ -1,0 +1,79 @@
+id: story-bible
+name: Writers' Room Story Bible
+description: Keep character relationships, plot threads, and foreshadowing straight across a season or a book.
+
+entityTypes:
+  - id: character
+    name: Character
+    color: "#3b82f6"
+    icon: user
+    fields:
+      - key: arc
+        label: Arc
+      - key: motivation
+        label: Motivation
+
+  - id: location
+    name: Location
+    color: "#22c55e"
+    icon: map-pin
+    fields:
+      - key: description
+        label: Description
+
+  - id: plot-point
+    name: Plot Point
+    color: "#f59e0b"
+    icon: calendar
+    fields:
+      - key: act
+        label: Act
+      - key: chapter
+        label: Chapter / episode
+
+  - id: theme
+    name: Theme
+    color: "#a855f7"
+    icon: lightbulb
+    fields:
+      - key: description
+        label: Description
+
+  - id: clue
+    name: Clue / Foreshadowing
+    color: "#ef4444"
+    icon: fingerprint
+    fields:
+      - key: payoffChapter
+        label: Pays off in
+
+relationshipTypes:
+  - id: loves
+    name: Loves
+    color: "#ec4899"
+    dashed: false
+    directional: false
+
+  - id: betrays
+    name: Betrays
+    color: "#ef4444"
+    dashed: false
+    directional: true
+
+  - id: foreshadows
+    name: Foreshadows
+    color: "#a855f7"
+    dashed: true
+    directional: true
+
+  - id: set-at
+    name: Set at
+    color: "#22c55e"
+    dashed: false
+    directional: true
+
+  - id: explores
+    name: Explores
+    color: "#f59e0b"
+    dashed: false
+    directional: true

@@ -20,8 +20,8 @@ export function InspectorPanel() {
   const selectedConnectionId = useStore((s) => s.selectedConnectionId);
   const entities = useStore((s) => s.entities);
   const connections = useStore((s) => s.connections);
-  const entityTypes = useStore((s) => s.entityTypes);
-  const relationshipTypes = useStore((s) => s.relationshipTypes);
+  const entityTypes = useStore((s) => s.cases.find((c) => c.id === s.activeCaseId)?.entityTypes ?? []);
+  const relationshipTypes = useStore((s) => s.cases.find((c) => c.id === s.activeCaseId)?.relationshipTypes ?? []);
   const updateEntity = useStore((s) => s.updateEntity);
   const deleteEntity = useStore((s) => s.deleteEntity);
   const updateConnection = useStore((s) => s.updateConnection);

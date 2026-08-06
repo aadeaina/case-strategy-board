@@ -9,19 +9,12 @@ import type {
   ThemeMode,
   ViewMode,
 } from './types';
-import {
-  DEFAULT_ENTITY_TYPES,
-  DEFAULT_RELATIONSHIP_TYPES,
-  newId,
-  seedDemoCase,
-} from './defaults';
+import { newId, seedDemoCase } from './defaults';
+import { getPreset, BLANK_PRESET } from './presets';
 
 const seed = seedDemoCase();
 
 interface StoreState {
-  // config (applies across all cases)
-  entityTypes: EntityTypeConfig[];
-  relationshipTypes: RelationshipTypeConfig[];
   officerName: string;
   theme: ThemeMode;
 
@@ -39,7 +32,7 @@ interface StoreState {
   settingsOpen: boolean;
 
   // case actions
-  createCase: (name: string, description: string) => void;
+  createCase: (name: string, description: string, presetId?: string) => void;
   deleteCase: (id: string) => void;
   updateCase: (id: string, patch: Partial<Pick<CaseRecord, 'name' | 'description'>>) => void;
   setActiveCase: (id: string) => void;
@@ -55,13 +48,13 @@ interface StoreState {
   updateConnection: (id: string, patch: Partial<ConnectionRecord>) => void;
   deleteConnection: (id: string) => void;
 
-  // config actions
-  addEntityType: (t: Omit<EntityTypeConfig, 'id'>) => void;
-  updateEntityType: (id: string, patch: Partial<EntityTypeConfig>) => void;
-  deleteEntityType: (id: string) => void;
-  addRelationshipType: (t: Omit<RelationshipTypeConfig, 'id'>) => void;
-  updateRelationshipType: (id: string, patch: Partial<RelationshipTypeConfig>) => void;
-  deleteRelationshipType: (id: string) => void;
+  // config actions — scoped to a case's own vocabulary
+  addEntityType: (caseId: string, t: Omit<EntityTypeConfig, 'id'>) => void;
+  updateEntityType: (caseId: string, id: string, patch: Partial<EntityTypeConfig>) => void;
+  deleteEntityType: (caseId: string, id: string) => void;
+  addRelationshipType: (caseId: string, t: Omit<RelationshipTypeConfig, 'id'>) => void;
+  updateRelationshipType: (caseId: string, id: string, patch: Partial<RelationshipTypeConfig>) => void;
+  deleteRelationshipType: (caseId: string, id: string) => void;
   setOfficerName: (name: string) => void;
   setTheme: (t: ThemeMode) => void;
 
@@ -80,9 +73,7 @@ interface StoreState {
 export const useStore = create<StoreState>()(
   persist(
     (set, get) => ({
-      entityTypes: DEFAULT_ENTITY_TYPES,
-      relationshipTypes: DEFAULT_RELATIONSHIP_TYPES,
-      officerName: 'Det. R. Alvarez',
+      officerName: 'You',
       theme: 'light',
 
       cases: seed.cases,
@@ -96,13 +87,19 @@ export const useStore = create<StoreState>()(
       searchQuery: '',
       settingsOpen: false,
 
-      createCase: (name, description) =>
+      createCase: (name, description, presetId) =>
         set((s) => {
           const id = newId();
-          return {
-            cases: [...s.cases, { id, name, description, createdAt: new Date().toISOString() }],
-            activeCaseId: id,
+          const preset = (presetId && getPreset(presetId)) || BLANK_PRESET;
+          const newCase: CaseRecord = {
+            id,
+            name,
+            description,
+            createdAt: new Date().toISOString(),
+            entityTypes: preset.entityTypes,
+            relationshipTypes: preset.relationshipTypes,
           };
+          return { cases: [...s.cases, newCase], activeCaseId: id };
         }),
       deleteCase: (id) =>
         set((s) => {
@@ -120,7 +117,8 @@ export const useStore = create<StoreState>()(
 
       addEntity: (typeId, position) =>
         set((s) => {
-          const type = s.entityTypes.find((t) => t.id === typeId);
+          const activeCase = s.cases.find((c) => c.id === s.activeCaseId);
+          const type = activeCase?.entityTypes.find((t) => t.id === typeId);
           const now = new Date().toISOString();
           const id = newId();
           const entity: EntityRecord = {
@@ -177,27 +175,50 @@ export const useStore = create<StoreState>()(
           selectedConnectionId: s.selectedConnectionId === id ? null : s.selectedConnectionId,
         })),
 
-      addEntityType: (t) =>
-        set((s) => ({ entityTypes: [...s.entityTypes, { ...t, id: newId() }] })),
-      updateEntityType: (id, patch) =>
+      addEntityType: (caseId, t) =>
         set((s) => ({
-          entityTypes: s.entityTypes.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+          cases: s.cases.map((c) =>
+            c.id === caseId ? { ...c, entityTypes: [...c.entityTypes, { ...t, id: newId() }] } : c,
+          ),
         })),
-      deleteEntityType: (id) =>
+      updateEntityType: (caseId, id, patch) =>
         set((s) => ({
-          entityTypes: s.entityTypes.filter((t) => t.id !== id),
-          entities: s.entities.filter((e) => e.typeId !== id),
+          cases: s.cases.map((c) =>
+            c.id === caseId
+              ? { ...c, entityTypes: c.entityTypes.map((t) => (t.id === id ? { ...t, ...patch } : t)) }
+              : c,
+          ),
         })),
-      addRelationshipType: (t) =>
-        set((s) => ({ relationshipTypes: [...s.relationshipTypes, { ...t, id: newId() }] })),
-      updateRelationshipType: (id, patch) =>
+      deleteEntityType: (caseId, id) =>
         set((s) => ({
-          relationshipTypes: s.relationshipTypes.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+          cases: s.cases.map((c) =>
+            c.id === caseId ? { ...c, entityTypes: c.entityTypes.filter((t) => t.id !== id) } : c,
+          ),
+          entities: s.entities.filter((e) => !(e.caseId === caseId && e.typeId === id)),
         })),
-      deleteRelationshipType: (id) =>
+      addRelationshipType: (caseId, t) =>
         set((s) => ({
-          relationshipTypes: s.relationshipTypes.filter((t) => t.id !== id),
-          connections: s.connections.filter((c) => c.relationshipTypeId !== id),
+          cases: s.cases.map((c) =>
+            c.id === caseId ? { ...c, relationshipTypes: [...c.relationshipTypes, { ...t, id: newId() }] } : c,
+          ),
+        })),
+      updateRelationshipType: (caseId, id, patch) =>
+        set((s) => ({
+          cases: s.cases.map((c) =>
+            c.id === caseId
+              ? {
+                  ...c,
+                  relationshipTypes: c.relationshipTypes.map((t) => (t.id === id ? { ...t, ...patch } : t)),
+                }
+              : c,
+          ),
+        })),
+      deleteRelationshipType: (caseId, id) =>
+        set((s) => ({
+          cases: s.cases.map((c) =>
+            c.id === caseId ? { ...c, relationshipTypes: c.relationshipTypes.filter((t) => t.id !== id) } : c,
+          ),
+          connections: s.connections.filter((c) => !(c.caseId === caseId && c.relationshipTypeId === id)),
         })),
       setOfficerName: (name) => set({ officerName: name }),
       setTheme: (t) => set({ theme: t }),
@@ -210,12 +231,11 @@ export const useStore = create<StoreState>()(
 
       exportCase: (caseId) => {
         const s = get();
+        const activeCase = s.cases.find((c) => c.id === caseId);
         const payload = {
-          case: s.cases.find((c) => c.id === caseId),
+          case: activeCase,
           entities: s.entities.filter((e) => e.caseId === caseId),
           connections: s.connections.filter((c) => c.caseId === caseId),
-          entityTypes: s.entityTypes,
-          relationshipTypes: s.relationshipTypes,
         };
         return JSON.stringify(payload, null, 2);
       },
@@ -243,6 +263,8 @@ export const useStore = create<StoreState>()(
               name: `${parsed.case?.name ?? 'Imported case'} (imported)`,
               description: parsed.case?.description ?? '',
               createdAt: new Date().toISOString(),
+              entityTypes: parsed.case?.entityTypes ?? [],
+              relationshipTypes: parsed.case?.relationshipTypes ?? [],
             },
           ],
           entities: [...s.entities, ...entities],
@@ -251,6 +273,6 @@ export const useStore = create<StoreState>()(
         }));
       },
     }),
-    { name: 'case-strategy-board' },
+    { name: 'case-strategy-board-v2' },
   ),
 );

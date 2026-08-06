@@ -1,0 +1,83 @@
+id: sales-war-room
+name: Account-Based Sales War Room
+description: Track stakeholders, champions, blockers, and competitive pressure on a complex enterprise deal.
+
+entityTypes:
+  - id: stakeholder
+    name: Stakeholder
+    color: "#3b82f6"
+    icon: user
+    fields:
+      - key: role
+        label: Role / title
+      - key: sentiment
+        label: Sentiment (champion / neutral / blocker)
+
+  - id: company
+    name: Company
+    color: "#64748b"
+    icon: building-2
+    fields:
+      - key: industry
+        label: Industry
+      - key: arrPotential
+        label: ARR potential
+
+  - id: deal
+    name: Deal
+    color: "#22c55e"
+    icon: dollar-sign
+    fields:
+      - key: stage
+        label: Stage
+      - key: closeDate
+        label: Target close date
+
+  - id: objection
+    name: Objection
+    color: "#ef4444"
+    icon: alert-triangle
+    fields:
+      - key: raisedBy
+        label: Raised by
+      - key: status
+        label: Status
+
+  - id: competitor
+    name: Competitor
+    color: "#f59e0b"
+    icon: shield-alert
+    fields:
+      - key: strength
+        label: Competitive strength
+
+relationshipTypes:
+  - id: champions
+    name: Champions
+    color: "#22c55e"
+    dashed: false
+    directional: true
+
+  - id: blocks
+    name: Blocks
+    color: "#ef4444"
+    dashed: false
+    directional: true
+
+  - id: reports-to
+    name: Reports to
+    color: "#64748b"
+    dashed: true
+    directional: true
+
+  - id: competes-for
+    name: Competes for
+    color: "#f59e0b"
+    dashed: true
+    directional: true
+
+  - id: raised-by
+    name: Raised by
+    color: "#a855f7"
+    dashed: false
+    directional: true

@@ -13,7 +13,9 @@ export function EntityCard({
   onClick?: () => void;
   className?: string;
 }) {
-  const entityType = useStore((s) => s.entityTypes.find((t) => t.id === entity.typeId));
+  const entityType = useStore((s) =>
+    s.cases.find((c) => c.id === entity.caseId)?.entityTypes.find((t) => t.id === entity.typeId),
+  );
   const color = entityType?.color ?? '#64748b';
   const Icon = ICONS[entityType?.icon ?? 'circle'];
 

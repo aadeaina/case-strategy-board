@@ -1,0 +1,85 @@
+id: product-discovery
+name: Product Discovery
+description: Trace the line from user pain points and research insights to the features that address them, so roadmap decisions have a visible "why".
+
+entityTypes:
+  - id: persona
+    name: Persona
+    color: "#3b82f6"
+    icon: user
+    fields:
+      - key: segment
+        label: Segment
+      - key: primaryGoal
+        label: Primary goal
+
+  - id: pain-point
+    name: Pain Point
+    color: "#ef4444"
+    icon: alert-triangle
+    fields:
+      - key: severity
+        label: Severity
+      - key: frequency
+        label: Frequency
+
+  - id: insight
+    name: Insight
+    color: "#f59e0b"
+    icon: lightbulb
+    fields:
+      - key: source
+        label: Source (interview, ticket, survey…)
+      - key: confidence
+        label: Confidence
+
+  - id: feature
+    name: Feature
+    color: "#a855f7"
+    icon: package
+    fields:
+      - key: effort
+        label: Effort (S/M/L)
+      - key: status
+        label: Status
+
+  - id: metric
+    name: Metric
+    color: "#22c55e"
+    icon: trending-up
+    fields:
+      - key: target
+        label: Target
+      - key: current
+        label: Current value
+
+relationshipTypes:
+  - id: experiences
+    name: Experiences
+    color: "#ef4444"
+    dashed: false
+    directional: true
+
+  - id: informs
+    name: Informs
+    color: "#f59e0b"
+    dashed: true
+    directional: true
+
+  - id: solves
+    name: Solves
+    color: "#22c55e"
+    dashed: false
+    directional: true
+
+  - id: moves
+    name: Moves
+    color: "#3b82f6"
+    dashed: false
+    directional: true
+
+  - id: validated-by
+    name: Validated by
+    color: "#a855f7"
+    dashed: true
+    directional: true

@@ -1,5 +1,6 @@
 import {
   User,
+  Users,
   MapPin,
   Calendar,
   Fingerprint,
@@ -12,12 +13,21 @@ import {
   ShieldAlert,
   Link as LinkIcon,
   Circle,
+  Lightbulb,
+  AlertTriangle,
+  Package,
+  TrendingUp,
+  Flag,
+  Layers,
+  GitBranch,
+  CheckCircle2,
   type LucideIcon,
 } from 'lucide-react';
 import type { IconName } from './types';
 
 export const ICONS: Record<IconName, LucideIcon> = {
   user: User,
+  users: Users,
   'map-pin': MapPin,
   calendar: Calendar,
   fingerprint: Fingerprint,
@@ -30,6 +40,14 @@ export const ICONS: Record<IconName, LucideIcon> = {
   'shield-alert': ShieldAlert,
   link: LinkIcon,
   circle: Circle,
+  lightbulb: Lightbulb,
+  'alert-triangle': AlertTriangle,
+  package: Package,
+  'trending-up': TrendingUp,
+  flag: Flag,
+  layers: Layers,
+  'git-branch': GitBranch,
+  'check-circle': CheckCircle2,
 };
 
 export const ICON_NAMES = Object.keys(ICONS) as IconName[];

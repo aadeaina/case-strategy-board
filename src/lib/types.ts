@@ -1,5 +1,6 @@
 export type IconName =
   | 'user'
+  | 'users'
   | 'map-pin'
   | 'calendar'
   | 'fingerprint'
@@ -11,7 +12,15 @@ export type IconName =
   | 'camera'
   | 'shield-alert'
   | 'link'
-  | 'circle';
+  | 'circle'
+  | 'lightbulb'
+  | 'alert-triangle'
+  | 'package'
+  | 'trending-up'
+  | 'flag'
+  | 'layers'
+  | 'git-branch'
+  | 'check-circle';
 
 export interface CustomFieldDef {
   key: string;
@@ -65,6 +74,16 @@ export interface CaseRecord {
   name: string;
   description: string;
   createdAt: string;
+  entityTypes: EntityTypeConfig[];
+  relationshipTypes: RelationshipTypeConfig[];
+}
+
+export interface Preset {
+  id: string;
+  name: string;
+  description: string;
+  entityTypes: EntityTypeConfig[];
+  relationshipTypes: RelationshipTypeConfig[];
 }
 
 export type ViewMode = 'board' | 'timeline';

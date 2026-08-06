@@ -1,0 +1,81 @@
+id: program-risk-map
+name: Program & Dependency Risk Map
+description: Make cross-team dependencies and risks visible before they silently block a milestone.
+
+entityTypes:
+  - id: team
+    name: Team
+    color: "#3b82f6"
+    icon: users
+    fields:
+      - key: lead
+        label: Lead
+
+  - id: deliverable
+    name: Deliverable
+    color: "#a855f7"
+    icon: package
+    fields:
+      - key: owner
+        label: Owner
+      - key: dueDate
+        label: Due date
+
+  - id: milestone
+    name: Milestone
+    color: "#22c55e"
+    icon: flag
+    fields:
+      - key: date
+        label: Target date
+      - key: status
+        label: Status
+
+  - id: risk
+    name: Risk
+    color: "#ef4444"
+    icon: alert-triangle
+    fields:
+      - key: likelihood
+        label: Likelihood
+      - key: impact
+        label: Impact
+
+  - id: dependency
+    name: Dependency
+    color: "#f59e0b"
+    icon: link
+    fields:
+      - key: type
+        label: Type
+
+relationshipTypes:
+  - id: owns
+    name: Owns
+    color: "#3b82f6"
+    dashed: false
+    directional: true
+
+  - id: blocks
+    name: Blocks
+    color: "#ef4444"
+    dashed: false
+    directional: true
+
+  - id: feeds
+    name: Feeds
+    color: "#22c55e"
+    dashed: false
+    directional: true
+
+  - id: threatens
+    name: Threatens
+    color: "#ef4444"
+    dashed: true
+    directional: true
+
+  - id: depends-on
+    name: Depends on
+    color: "#f59e0b"
+    dashed: false
+    directional: true

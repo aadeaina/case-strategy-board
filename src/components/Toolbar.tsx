@@ -48,7 +48,7 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
 
       <div className="flex shrink-0 items-center gap-1">
         <button
-          title="Export case"
+          title="Export board"
           onClick={() => {
             if (!activeCaseId) return;
             const json = exportCase(activeCaseId);
@@ -56,7 +56,7 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `${activeCase?.name ?? 'case'}.json`;
+            a.download = `${activeCase?.name ?? 'board'}.json`;
             a.click();
             URL.revokeObjectURL(url);
           }}
@@ -65,7 +65,7 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
           <Download size={16} />
         </button>
         <button
-          title="Import case"
+          title="Import board"
           onClick={() => fileInputRef.current?.click()}
           className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
         >
@@ -79,7 +79,7 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
           onChange={(e) => {
             const file = e.target.files?.[0];
             if (!file) return;
-            file.text().then(importCase).catch(() => alert('Could not read that file as a case export.'));
+            file.text().then(importCase).catch(() => alert('Could not read that file as a board export.'));
             e.target.value = '';
           }}
         />

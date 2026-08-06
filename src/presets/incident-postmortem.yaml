@@ -1,0 +1,83 @@
+id: incident-postmortem
+name: Incident Postmortem
+description: Reconstruct the causal chain of an outage — what changed, what fired, what broke, and what fixed it — instead of losing it in a chat thread.
+
+entityTypes:
+  - id: service
+    name: Service
+    color: "#3b82f6"
+    icon: layers
+    fields:
+      - key: owner
+        label: Owning team
+      - key: tier
+        label: Tier
+
+  - id: alert
+    name: Alert
+    color: "#ef4444"
+    icon: shield-alert
+    fields:
+      - key: severity
+        label: Severity
+      - key: firedAt
+        label: Fired at
+
+  - id: change
+    name: Change / Deploy
+    color: "#a855f7"
+    icon: git-branch
+    fields:
+      - key: deployedBy
+        label: Deployed by
+      - key: commit
+        label: Commit / PR
+
+  - id: root-cause
+    name: Root Cause
+    color: "#f59e0b"
+    icon: fingerprint
+    fields:
+      - key: category
+        label: Category
+
+  - id: mitigation
+    name: Mitigation
+    color: "#22c55e"
+    icon: check-circle
+    fields:
+      - key: owner
+        label: Owner
+      - key: status
+        label: Status
+
+relationshipTypes:
+  - id: triggered
+    name: Triggered
+    color: "#ef4444"
+    dashed: false
+    directional: true
+
+  - id: caused-by
+    name: Caused by
+    color: "#f59e0b"
+    dashed: false
+    directional: true
+
+  - id: impacted
+    name: Impacted
+    color: "#3b82f6"
+    dashed: true
+    directional: true
+
+  - id: mitigated-by
+    name: Mitigated by
+    color: "#22c55e"
+    dashed: false
+    directional: true
+
+  - id: correlates-with
+    name: Correlates with
+    color: "#64748b"
+    dashed: true
+    directional: false
