@@ -1,0 +1,261 @@
+import { useState } from 'react';
+import { Plus, Trash2, X } from 'lucide-react';
+import { Modal } from '../common/Modal';
+import { useStore } from '../../lib/store';
+import { ICONS, ICON_NAMES } from '../../lib/icons';
+import type { CustomFieldDef } from '../../lib/types';
+
+type Tab = 'entity-types' | 'relationship-types' | 'preferences';
+
+const inputClass =
+  'rounded-md border border-neutral-300 bg-white px-2 py-1 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100';
+
+export function SettingsModal({ onClose }: { onClose: () => void }) {
+  const [tab, setTab] = useState<Tab>('entity-types');
+
+  return (
+    <Modal title="Board configuration" onClose={onClose} width={640}>
+      <div className="mb-4 flex gap-1 border-b border-neutral-200 dark:border-neutral-700">
+        {(
+          [
+            ['entity-types', 'Entity types'],
+            ['relationship-types', 'Relationship types'],
+            ['preferences', 'Preferences'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setTab(id)}
+            className={`px-3 py-2 text-sm font-medium ${
+              tab === id
+                ? 'border-b-2 border-neutral-900 text-neutral-900 dark:border-white dark:text-white'
+                : 'text-neutral-400 hover:text-neutral-600'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'entity-types' && <EntityTypesTab />}
+      {tab === 'relationship-types' && <RelationshipTypesTab />}
+      {tab === 'preferences' && <PreferencesTab />}
+    </Modal>
+  );
+}
+
+function EntityTypesTab() {
+  const entityTypes = useStore((s) => s.entityTypes);
+  const addEntityType = useStore((s) => s.addEntityType);
+  const updateEntityType = useStore((s) => s.updateEntityType);
+  const deleteEntityType = useStore((s) => s.deleteEntityType);
+
+  return (
+    <div className="max-h-[60vh] space-y-3 overflow-y-auto pr-1">
+      {entityTypes.map((type) => {
+        const Icon = ICONS[type.icon];
+        return (
+          <div key={type.id} className="rounded-lg border border-neutral-200 p-3 dark:border-neutral-700">
+            <div className="mb-2 flex items-center gap-2">
+              <input
+                type="color"
+                value={type.color}
+                onChange={(e) => updateEntityType(type.id, { color: e.target.value })}
+                className="h-7 w-7 shrink-0 cursor-pointer rounded border border-neutral-300"
+              />
+              <select
+                className={`${inputClass} shrink-0`}
+                value={type.icon}
+                onChange={(e) => updateEntityType(type.id, { icon: e.target.value as typeof type.icon })}
+              >
+                {ICON_NAMES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+              <Icon size={16} style={{ color: type.color }} />
+              <input
+                className={`${inputClass} flex-1`}
+                value={type.name}
+                onChange={(e) => updateEntityType(type.id, { name: e.target.value })}
+              />
+              <button
+                onClick={() => deleteEntityType(type.id)}
+                className="rounded p-1 text-neutral-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950"
+              >
+                <Trash2 size={15} />
+              </button>
+            </div>
+
+            <CustomFieldsEditor
+              fields={type.fields}
+              onChange={(fields) => updateEntityType(type.id, { fields })}
+            />
+          </div>
+        );
+      })}
+
+      <button
+        onClick={() =>
+          addEntityType({ name: 'New type', color: '#6366f1', icon: 'circle', fields: [] })
+        }
+        className="flex items-center gap-1.5 rounded-md border border-dashed border-neutral-300 px-3 py-2 text-sm text-neutral-500 hover:border-neutral-400 hover:text-neutral-700 dark:border-neutral-600"
+      >
+        <Plus size={14} /> Add entity type
+      </button>
+    </div>
+  );
+}
+
+function CustomFieldsEditor({
+  fields,
+  onChange,
+}: {
+  fields: CustomFieldDef[];
+  onChange: (fields: CustomFieldDef[]) => void;
+}) {
+  return (
+    <div className="ml-9 space-y-1.5">
+      {fields.map((f, i) => (
+        <div key={i} className="flex items-center gap-1.5">
+          <input
+            className={`${inputClass} w-28 text-xs`}
+            placeholder="key"
+            value={f.key}
+            onChange={(e) => {
+              const next = [...fields];
+              next[i] = { ...f, key: e.target.value };
+              onChange(next);
+            }}
+          />
+          <input
+            className={`${inputClass} flex-1 text-xs`}
+            placeholder="Field label"
+            value={f.label}
+            onChange={(e) => {
+              const next = [...fields];
+              next[i] = { ...f, label: e.target.value };
+              onChange(next);
+            }}
+          />
+          <button
+            onClick={() => onChange(fields.filter((_, idx) => idx !== i))}
+            className="text-neutral-300 hover:text-red-500"
+          >
+            <X size={13} />
+          </button>
+        </div>
+      ))}
+      <button
+        onClick={() => onChange([...fields, { key: '', label: '' }])}
+        className="flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-600"
+      >
+        <Plus size={12} /> custom field
+      </button>
+    </div>
+  );
+}
+
+function RelationshipTypesTab() {
+  const relationshipTypes = useStore((s) => s.relationshipTypes);
+  const addRelationshipType = useStore((s) => s.addRelationshipType);
+  const updateRelationshipType = useStore((s) => s.updateRelationshipType);
+  const deleteRelationshipType = useStore((s) => s.deleteRelationshipType);
+
+  return (
+    <div className="max-h-[60vh] space-y-2 overflow-y-auto pr-1">
+      {relationshipTypes.map((rt) => (
+        <div
+          key={rt.id}
+          className="flex items-center gap-2 rounded-lg border border-neutral-200 p-2.5 dark:border-neutral-700"
+        >
+          <input
+            type="color"
+            value={rt.color}
+            onChange={(e) => updateRelationshipType(rt.id, { color: e.target.value })}
+            className="h-7 w-7 shrink-0 cursor-pointer rounded border border-neutral-300"
+          />
+          <input
+            className={`${inputClass} flex-1`}
+            value={rt.name}
+            onChange={(e) => updateRelationshipType(rt.id, { name: e.target.value })}
+          />
+          <label className="flex shrink-0 items-center gap-1 text-xs text-neutral-500">
+            <input
+              type="checkbox"
+              checked={rt.dashed}
+              onChange={(e) => updateRelationshipType(rt.id, { dashed: e.target.checked })}
+            />
+            dashed
+          </label>
+          <label className="flex shrink-0 items-center gap-1 text-xs text-neutral-500">
+            <input
+              type="checkbox"
+              checked={rt.directional}
+              onChange={(e) => updateRelationshipType(rt.id, { directional: e.target.checked })}
+            />
+            directional
+          </label>
+          <button
+            onClick={() => deleteRelationshipType(rt.id)}
+            className="rounded p-1 text-neutral-400 hover:bg-red-50 hover:text-red-500 dark:hover:bg-red-950"
+          >
+            <Trash2 size={15} />
+          </button>
+        </div>
+      ))}
+
+      <button
+        onClick={() =>
+          addRelationshipType({ name: 'New relationship', color: '#6366f1', dashed: false, directional: false })
+        }
+        className="flex items-center gap-1.5 rounded-md border border-dashed border-neutral-300 px-3 py-2 text-sm text-neutral-500 hover:border-neutral-400 hover:text-neutral-700 dark:border-neutral-600"
+      >
+        <Plus size={14} /> Add relationship type
+      </button>
+    </div>
+  );
+}
+
+function PreferencesTab() {
+  const officerName = useStore((s) => s.officerName);
+  const setOfficerName = useStore((s) => s.setOfficerName);
+  const theme = useStore((s) => s.theme);
+  const setTheme = useStore((s) => s.setTheme);
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">
+          Officer / analyst name
+        </label>
+        <p className="mb-1 text-[11px] text-neutral-400">Attached to every entity and connection you create, for chain-of-custody.</p>
+        <input
+          className={`${inputClass} w-full`}
+          value={officerName}
+          onChange={(e) => setOfficerName(e.target.value)}
+        />
+      </div>
+
+      <div>
+        <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">Theme</label>
+        <div className="flex gap-2">
+          {(['light', 'dark'] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTheme(t)}
+              className={`rounded-md border px-3 py-1.5 text-sm capitalize ${
+                theme === t
+                  ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
+                  : 'border-neutral-300 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
