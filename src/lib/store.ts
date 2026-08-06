@@ -30,6 +30,7 @@ interface StoreState {
   selectedConnectionId: string | null;
   searchQuery: string;
   settingsOpen: boolean;
+  sidebarCollapsed: boolean;
 
   // case actions
   createCase: (name: string, description: string, presetId?: string) => void;
@@ -64,6 +65,7 @@ interface StoreState {
   selectConnection: (id: string | null) => void;
   setSearchQuery: (q: string) => void;
   setSettingsOpen: (open: boolean) => void;
+  toggleSidebar: () => void;
 
   // import/export
   exportCase: (caseId: string) => string;
@@ -86,6 +88,7 @@ export const useStore = create<StoreState>()(
       selectedConnectionId: null,
       searchQuery: '',
       settingsOpen: false,
+      sidebarCollapsed: false,
 
       createCase: (name, description, presetId) =>
         set((s) => {
@@ -228,6 +231,7 @@ export const useStore = create<StoreState>()(
       selectConnection: (id) => set({ selectedConnectionId: id, selectedEntityId: null }),
       setSearchQuery: (q) => set({ searchQuery: q }),
       setSettingsOpen: (open) => set({ settingsOpen: open }),
+      toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
 
       exportCase: (caseId) => {
         const s = get();

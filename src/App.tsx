@@ -11,6 +11,7 @@ function App() {
   const view = useStore((s) => s.view);
   const theme = useStore((s) => s.theme);
   const activeCaseId = useStore((s) => s.activeCaseId);
+  const hasSelection = useStore((s) => Boolean(s.selectedEntityId || s.selectedConnectionId));
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   useEffect(() => {
@@ -32,8 +33,14 @@ function App() {
           )}
         </div>
       </div>
-      <div className="w-72 shrink-0 border-l border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
-        <InspectorPanel />
+      <div
+        className={`shrink-0 overflow-hidden border-neutral-200 bg-white transition-[width] duration-200 ease-out dark:border-neutral-700 dark:bg-neutral-900 ${
+          hasSelection ? 'w-72 border-l' : 'w-0 border-l-0'
+        }`}
+      >
+        <div className="h-full w-72">
+          <InspectorPanel />
+        </div>
       </div>
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
