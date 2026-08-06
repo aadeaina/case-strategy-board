@@ -35,6 +35,8 @@ export function Sidebar() {
           <span className="text-[11px] font-semibold uppercase tracking-wide text-neutral-400">Boards</span>
           <button
             onClick={() => setNewCaseOpen(true)}
+            title="New board"
+            aria-label="New board"
             className="rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 dark:hover:bg-neutral-800"
           >
             <Plus size={14} />

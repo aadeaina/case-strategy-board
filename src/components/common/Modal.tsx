@@ -20,6 +20,9 @@ export function Modal({
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         className="rounded-xl border border-neutral-200 bg-white shadow-2xl dark:border-neutral-700 dark:bg-neutral-900"
         style={{ width }}
       >
@@ -27,6 +30,8 @@ export function Modal({
           <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">{title}</h3>
           <button
             onClick={onClose}
+            title="Close"
+            aria-label="Close"
             className="rounded p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800"
           >
             <X size={16} />
