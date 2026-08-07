@@ -5,6 +5,7 @@ import { Sidebar } from './components/sidebar/Sidebar';
 import { Toolbar } from './components/Toolbar';
 import { BoardView } from './components/board/BoardView';
 import { TimelineView } from './components/timeline/TimelineView';
+import { MapView } from './components/map/MapView';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { ProductTour } from './components/tour/ProductTour';
@@ -46,7 +47,13 @@ function App() {
         <Toolbar onOpenSettings={() => setSettingsOpen(true)} onOpenTour={() => setTourOpen(true)} collab={collab} />
         <div className="min-h-0 flex-1" data-tour="tour-canvas">
           {activeCaseId ? (
-            view === 'board' ? <BoardView peers={collab.peers} /> : <TimelineView />
+            view === 'board' ? (
+              <BoardView peers={collab.peers} />
+            ) : view === 'timeline' ? (
+              <TimelineView />
+            ) : (
+              <MapView />
+            )
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-neutral-400">
               Create a case to get started.

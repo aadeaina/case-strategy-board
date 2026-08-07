@@ -28,6 +28,7 @@ interface StoreState {
   view: ViewMode;
   selectedEntityId: string | null;
   selectedConnectionId: string | null;
+  placingEntityId: string | null; // entity awaiting a click-to-place location on the map
   searchQuery: string;
   settingsOpen: boolean;
   sidebarCollapsed: boolean;
@@ -77,6 +78,7 @@ interface StoreState {
   setView: (v: ViewMode) => void;
   selectEntity: (id: string | null) => void;
   selectConnection: (id: string | null) => void;
+  setPlacingEntityId: (id: string | null) => void;
   setSearchQuery: (q: string) => void;
   setSettingsOpen: (open: boolean) => void;
   toggleSidebar: () => void;
@@ -100,6 +102,7 @@ export const useStore = create<StoreState>()(
       view: 'board',
       selectedEntityId: null,
       selectedConnectionId: null,
+      placingEntityId: null,
       searchQuery: '',
       settingsOpen: false,
       sidebarCollapsed: false,
@@ -290,6 +293,7 @@ export const useStore = create<StoreState>()(
       setView: (v) => set({ view: v }),
       selectEntity: (id) => set({ selectedEntityId: id, selectedConnectionId: null }),
       selectConnection: (id) => set({ selectedConnectionId: id, selectedEntityId: null }),
+      setPlacingEntityId: (id) => set({ placingEntityId: id }),
       setSearchQuery: (q) => set({ searchQuery: q }),
       setSettingsOpen: (open) => set({ settingsOpen: open }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),

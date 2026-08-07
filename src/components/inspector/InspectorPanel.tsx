@@ -1,4 +1,4 @@
-import { Trash2, ShieldCheck } from 'lucide-react';
+import { Trash2, ShieldCheck, MapPin } from 'lucide-react';
 import { useStore } from '../../lib/store';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -26,6 +26,8 @@ export function InspectorPanel() {
   const deleteEntity = useStore((s) => s.deleteEntity);
   const updateConnection = useStore((s) => s.updateConnection);
   const deleteConnection = useStore((s) => s.deleteConnection);
+  const setView = useStore((s) => s.setView);
+  const setPlacingEntityId = useStore((s) => s.setPlacingEntityId);
 
   const entity = entities.find((e) => e.id === selectedEntityId);
   const connection = connections.find((c) => c.id === selectedConnectionId);
@@ -92,6 +94,46 @@ export function InspectorPanel() {
             value={entity.dateISO ?? ''}
             onChange={(e) => updateEntity(entity.id, { dateISO: e.target.value || undefined })}
           />
+        </Field>
+
+        <Field label="Location (for map)">
+          <div className="flex gap-2">
+            <input
+              type="number"
+              step="any"
+              placeholder="Latitude"
+              className={inputClass}
+              value={entity.geo?.lat ?? ''}
+              onChange={(e) => {
+                const lat = e.target.value === '' ? undefined : Number(e.target.value);
+                updateEntity(entity.id, {
+                  geo: lat === undefined ? undefined : { lat, lng: entity.geo?.lng ?? 0 },
+                });
+              }}
+            />
+            <input
+              type="number"
+              step="any"
+              placeholder="Longitude"
+              className={inputClass}
+              value={entity.geo?.lng ?? ''}
+              onChange={(e) => {
+                const lng = e.target.value === '' ? undefined : Number(e.target.value);
+                updateEntity(entity.id, {
+                  geo: lng === undefined ? undefined : { lat: entity.geo?.lat ?? 0, lng },
+                });
+              }}
+            />
+          </div>
+          <button
+            onClick={() => {
+              setView('map');
+              setPlacingEntityId(entity.id);
+            }}
+            className="mt-1.5 flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300"
+          >
+            <MapPin size={12} /> Place on map
+          </button>
         </Field>
 
         <Field label="Image URL">

@@ -51,6 +51,7 @@ export interface EntityRecord {
   description: string;
   imageUrl?: string;
   dateISO?: string; // used for timeline placement
+  geo?: { lat: number; lng: number }; // used for map placement
   position: { x: number; y: number };
   customFields: Record<string, string>;
   createdBy: string;
@@ -86,5 +87,5 @@ export interface Preset {
   relationshipTypes: RelationshipTypeConfig[];
 }
 
-export type ViewMode = 'board' | 'timeline';
+export type ViewMode = 'board' | 'timeline' | 'map';
 export type ThemeMode = 'light' | 'dark';

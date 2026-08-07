@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { LayoutGrid, GanttChartSquare, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles, HelpCircle } from 'lucide-react';
+import { LayoutGrid, GanttChartSquare, Map, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles, HelpCircle } from 'lucide-react';
 import { useStore } from '../lib/store';
 import type { Peer } from '../lib/collab';
 import { ExtractModal } from './extract/ExtractModal';
@@ -80,6 +80,16 @@ export function Toolbar({
           }`}
         >
           <GanttChartSquare size={13} /> Timeline
+        </button>
+        <button
+          onClick={() => setView('map')}
+          className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
+            view === 'map'
+              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+              : 'text-neutral-500 hover:text-neutral-800'
+          }`}
+        >
+          <Map size={13} /> Map
         </button>
       </div>
 
