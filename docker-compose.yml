@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "4173:4173"
+    depends_on:
+      - sync-server
+
+  sync-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.sync-server
+    ports:
+      - "1234:1234"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 1234
+      # Uncomment for durable storage across restarts (requires adding
+      # y-leveldb to package.json dependencies first):
+      # YPERSISTENCE: /data
+    # volumes:
+    #   - sync-data:/data
+
+# volumes:
+#   sync-data:

@@ -1,8 +1,17 @@
 import { useRef, useState } from 'react';
-import { LayoutGrid, GanttChartSquare, Settings, Moon, Sun, Download, Upload, MoreVertical } from 'lucide-react';
+import { LayoutGrid, GanttChartSquare, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles } from 'lucide-react';
 import { useStore } from '../lib/store';
+import type { Peer } from '../lib/collab';
+import { ExtractModal } from './extract/ExtractModal';
 
-export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
+export function Toolbar({
+  onOpenSettings,
+  collab,
+}: {
+  onOpenSettings: () => void;
+  collab: { connected: boolean; peers: Peer[] };
+}) {
+  const collabEnabled = useStore((s) => s.collabEnabled);
   const activeCaseId = useStore((s) => s.activeCaseId);
   const activeCase = useStore((s) => s.cases.find((c) => c.id === activeCaseId));
   const updateCase = useStore((s) => s.updateCase);
@@ -15,6 +24,7 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [extractOpen, setExtractOpen] = useState(false);
 
   return (
     <header className="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-4 dark:border-neutral-700 dark:bg-neutral-900">
@@ -23,6 +33,27 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
         onChange={(e) => activeCaseId && updateCase(activeCaseId, { name: e.target.value })}
         className="min-w-0 flex-1 truncate bg-transparent text-sm font-semibold text-neutral-800 outline-none dark:text-neutral-100"
       />
+
+      {collabEnabled && (
+        <div
+          className="flex shrink-0 items-center gap-1.5"
+          title={collab.connected ? 'Connected to sync server' : 'Not connected to sync server'}
+        >
+          <span className={`h-2 w-2 shrink-0 rounded-full ${collab.connected ? 'bg-green-500' : 'bg-neutral-300 dark:bg-neutral-600'}`} />
+          <div className="flex -space-x-1.5">
+            {collab.peers.slice(0, 5).map((p) => (
+              <div
+                key={p.clientId}
+                title={p.name}
+                className="flex h-6 w-6 items-center justify-center rounded-full border-2 border-white text-[10px] font-semibold text-white dark:border-neutral-900"
+                style={{ background: p.color }}
+              >
+                {p.name.slice(0, 2).toUpperCase()}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       <div className="flex shrink-0 items-center rounded-md border border-neutral-200 p-0.5 dark:border-neutral-700">
         <button
@@ -63,7 +94,17 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
           {moreOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
-              <div className="absolute right-0 top-full z-50 mt-1 w-40 overflow-hidden rounded-md border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+              <div className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-md border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+                <button
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setExtractOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                >
+                  <Sparkles size={14} /> Extract from text
+                </button>
+                <div className="my-1 border-t border-neutral-100 dark:border-neutral-700" />
                 <button
                   onClick={() => {
                     setMoreOpen(false);
@@ -123,6 +164,8 @@ export function Toolbar({ onOpenSettings }: { onOpenSettings: () => void }) {
           <Settings size={16} />
         </button>
       </div>
+
+      {extractOpen && <ExtractModal onClose={() => setExtractOpen(false)} />}
     </header>
   );
 }

@@ -13,6 +13,7 @@ import {
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { useStore } from '../../lib/store';
+import type { Peer } from '../../lib/collab';
 import { EntityNode } from './EntityNode';
 import { RelationshipEdge } from './RelationshipEdge';
 import { ConnectionModal } from './ConnectionModal';
@@ -21,7 +22,7 @@ import type { EntityFlowNode, RelationshipFlowEdge } from '../../lib/flowTypes';
 const nodeTypes: NodeTypes = { entity: EntityNode };
 const edgeTypes: EdgeTypes = { relationship: RelationshipEdge };
 
-export function BoardView() {
+export function BoardView({ peers = [] }: { peers?: Peer[] }) {
   const activeCaseId = useStore((s) => s.activeCaseId);
   const allEntities = useStore((s) => s.entities);
   const allConnections = useStore((s) => s.connections);
@@ -45,17 +46,27 @@ export function BoardView() {
     [searchQuery],
   );
 
+  const peerColorsByEntity = useMemo(() => {
+    const map = new Map<string, string[]>();
+    peers.forEach((p) => {
+      if (!p.selectedEntityId) return;
+      if (!map.has(p.selectedEntityId)) map.set(p.selectedEntityId, []);
+      map.get(p.selectedEntityId)!.push(p.color);
+    });
+    return map;
+  }, [peers]);
+
   const nodes: EntityFlowNode[] = useMemo(
     () =>
       entities.map((entity) => ({
         id: entity.id,
         type: 'entity',
         position: entity.position,
-        data: { entity },
+        data: { entity, peerColors: peerColorsByEntity.get(entity.id) ?? [] },
         selected: entity.id === selectedEntityId,
         style: { opacity: matchesSearch(entity.name, entity.description) ? 1 : 0.25 },
       })),
-    [entities, selectedEntityId, matchesSearch],
+    [entities, selectedEntityId, matchesSearch, peerColorsByEntity],
   );
 
   const edges: RelationshipFlowEdge[] = useMemo(

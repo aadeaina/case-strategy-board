@@ -32,6 +32,12 @@ interface StoreState {
   settingsOpen: boolean;
   sidebarCollapsed: boolean;
 
+  // collaboration — opt-in, points at a self-hosted sync server, no third party involved
+  collabEnabled: boolean;
+  syncServerUrl: string;
+  setCollabEnabled: (on: boolean) => void;
+  setSyncServerUrl: (url: string) => void;
+
   // case actions
   createCase: (name: string, description: string, presetId?: string) => void;
   deleteCase: (id: string) => void;
@@ -48,6 +54,12 @@ interface StoreState {
   addConnection: (sourceId: string, targetId: string, relationshipTypeId: string) => void;
   updateConnection: (id: string, patch: Partial<ConnectionRecord>) => void;
   deleteConnection: (id: string) => void;
+
+  // batch actions — used by the text-extraction review flow
+  bulkAddEntities: (
+    items: { typeId: string; name: string; description: string; dateISO?: string }[],
+  ) => string[];
+  bulkAddConnections: (items: { sourceId: string; targetId: string; relationshipTypeId: string }[]) => void;
 
   // config actions — scoped to a case's own vocabulary
   addEntityType: (caseId: string, t: Omit<EntityTypeConfig, 'id'>) => void;
@@ -89,6 +101,11 @@ export const useStore = create<StoreState>()(
       searchQuery: '',
       settingsOpen: false,
       sidebarCollapsed: false,
+
+      collabEnabled: false,
+      syncServerUrl: 'ws://localhost:1234',
+      setCollabEnabled: (on) => set({ collabEnabled: on }),
+      setSyncServerUrl: (url) => set({ syncServerUrl: url }),
 
       createCase: (name, description, presetId) =>
         set((s) => {
@@ -177,6 +194,46 @@ export const useStore = create<StoreState>()(
           connections: s.connections.filter((c) => c.id !== id),
           selectedConnectionId: s.selectedConnectionId === id ? null : s.selectedConnectionId,
         })),
+
+      bulkAddEntities: (items) => {
+        const s = get();
+        const now = new Date().toISOString();
+        const ids: string[] = [];
+        const newEntities: EntityRecord[] = items.map((item, i) => {
+          const id = newId();
+          ids.push(id);
+          return {
+            id,
+            caseId: s.activeCaseId,
+            typeId: item.typeId,
+            name: item.name,
+            description: item.description,
+            dateISO: item.dateISO,
+            position: { x: 120 + (i % 5) * 220, y: 120 + Math.floor(i / 5) * 180 },
+            customFields: {},
+            createdBy: s.officerName,
+            createdAt: now,
+            updatedAt: now,
+          };
+        });
+        set({ entities: [...s.entities, ...newEntities] });
+        return ids;
+      },
+      bulkAddConnections: (items) =>
+        set((s) => {
+          const now = new Date().toISOString();
+          const newConnections: ConnectionRecord[] = items.map((item) => ({
+            id: newId(),
+            caseId: s.activeCaseId,
+            sourceId: item.sourceId,
+            targetId: item.targetId,
+            relationshipTypeId: item.relationshipTypeId,
+            note: '',
+            createdBy: s.officerName,
+            createdAt: now,
+          }));
+          return { connections: [...s.connections, ...newConnections] };
+        }),
 
       addEntityType: (caseId, t) =>
         set((s) => ({

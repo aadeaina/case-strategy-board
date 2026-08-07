@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "record-demo": "node scripts/record-demo.mjs"
+    "record-demo": "node scripts/record-demo.mjs",
+    "server": "node server/sync-server.mjs",
+    "serve:dist": "node server/static-server.mjs"
   },
   "dependencies": {
     "@xyflow/react": "^12.11.2",
@@ -18,6 +20,9 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "uuid": "^14.0.1",
+    "ws": "^8.21.3",
+    "y-websocket": "^2.1.0",
+    "yjs": "^13.6.32",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
@@ -26,6 +31,7 @@
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
+    "@types/ws": "^8.18.1",
     "@vitejs/plugin-react": "^6.0.4",
     "oxlint": "^1.75.0",
     "playwright": "^1.62.1",

@@ -224,6 +224,10 @@ function PreferencesTab() {
   const setOfficerName = useStore((s) => s.setOfficerName);
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
+  const collabEnabled = useStore((s) => s.collabEnabled);
+  const setCollabEnabled = useStore((s) => s.setCollabEnabled);
+  const syncServerUrl = useStore((s) => s.syncServerUrl);
+  const setSyncServerUrl = useStore((s) => s.setSyncServerUrl);
 
   return (
     <div className="space-y-4">
@@ -258,6 +262,30 @@ function PreferencesTab() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="border-t border-neutral-200 pt-4 dark:border-neutral-700">
+        <label className="mb-1 flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+          <input
+            type="checkbox"
+            checked={collabEnabled}
+            onChange={(e) => setCollabEnabled(e.target.checked)}
+          />
+          Live collaboration
+        </label>
+        <p className="mb-2 text-[11px] text-neutral-400">
+          Syncs this board in real time with anyone else pointed at the same sync server — a small process you
+          run yourself (see <code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">server/sync-server.mjs</code>
+          {' '}or the included Docker setup). No third-party service is involved; nothing leaves your infrastructure.
+        </p>
+        {collabEnabled && (
+          <input
+            className={`${inputClass} w-full`}
+            value={syncServerUrl}
+            onChange={(e) => setSyncServerUrl(e.target.value)}
+            placeholder="ws://localhost:1234"
+          />
+        )}
       </div>
     </div>
   );

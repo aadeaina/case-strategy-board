@@ -14,6 +14,23 @@ Each board has its own entity types and relationship types — a sales war room 
 - **Attribution metadata** — every entity/connection is stamped with the creating user and timestamp
 - **Board export/import** — a board (with its entities, connections, and type config) round-trips to JSON
 - **Light/dark theme**
+- **Extract from text** — paste a report or transcript and get candidate entities/connections proposed from plain pattern matching (names, dates, amounts, addresses, co-occurrence). Zero network calls, zero API key; you review and map every suggestion to your board's actual types before anything is added
+- **Live collaboration (opt-in, self-hosted)** — point two or more browsers at the same [`server/sync-server.mjs`](server/sync-server.mjs) and a board's entities/connections sync in real time, with presence badges and a highlight ring showing what teammates have selected. No third-party service — you run the relay yourself (`npm run server`, or via Docker)
+
+## Self-hosting
+
+```bash
+docker compose up --build
+```
+
+This starts two containers: the app (static build, served on `:4173`) and the sync relay (`:1234`). Open the app, then in **Settings → Preferences** turn on **Live collaboration** and point it at `ws://localhost:1234` (or wherever you exposed the sync-server container). Board state in the relay lives in memory for the life of the process — set `YPERSISTENCE` to a mounted volume path (and add `y-leveldb` as a dependency) if you want it to survive restarts.
+
+Without Docker:
+
+```bash
+npm run build && npm run serve:dist   # the app, on :4173
+npm run server                        # the sync relay, on :1234
+```
 
 ## Adding your own template
 

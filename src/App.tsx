@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './lib/store';
+import { useCollabPeers, setLocalSelection } from './lib/collab';
 import { Sidebar } from './components/sidebar/Sidebar';
 import { Toolbar } from './components/Toolbar';
 import { BoardView } from './components/board/BoardView';
@@ -11,21 +12,27 @@ function App() {
   const view = useStore((s) => s.view);
   const theme = useStore((s) => s.theme);
   const activeCaseId = useStore((s) => s.activeCaseId);
+  const selectedEntityId = useStore((s) => s.selectedEntityId);
   const hasSelection = useStore((s) => Boolean(s.selectedEntityId || s.selectedConnectionId));
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const collab = useCollabPeers();
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
   }, [theme]);
 
+  useEffect(() => {
+    setLocalSelection(selectedEntityId);
+  }, [selectedEntityId]);
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Toolbar onOpenSettings={() => setSettingsOpen(true)} />
+        <Toolbar onOpenSettings={() => setSettingsOpen(true)} collab={collab} />
         <div className="min-h-0 flex-1">
           {activeCaseId ? (
-            view === 'board' ? <BoardView /> : <TimelineView />
+            view === 'board' ? <BoardView peers={collab.peers} /> : <TimelineView />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-neutral-400">
               Create a case to get started.
