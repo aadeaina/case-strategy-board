@@ -111,7 +111,7 @@ export function Sidebar() {
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
       <div className="flex items-center gap-2 border-b border-neutral-200 p-3 dark:border-neutral-700">
-        <div className="relative flex-1">
+        <div className="relative flex-1" data-tour="tour-search">
           <Search size={14} className="pointer-events-none absolute left-2.5 top-2.5 text-neutral-400" />
           <input
             value={searchQuery}
@@ -130,7 +130,7 @@ export function Sidebar() {
         </button>
       </div>
 
-      <div className="border-b border-neutral-200 p-3 dark:border-neutral-700">
+      <div className="border-b border-neutral-200 p-3 dark:border-neutral-700" data-tour="tour-boards">
         <SectionHeader
           label="Boards"
           open={boardsOpen}
@@ -179,7 +179,7 @@ export function Sidebar() {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto p-3" data-tour="tour-palette">
         <SectionHeader label="Add to board" open={paletteOpen} onToggle={() => setPaletteOpen((v) => !v)} />
         {paletteOpen && (
           <>

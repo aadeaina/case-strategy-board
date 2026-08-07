@@ -7,6 +7,7 @@ import { BoardView } from './components/board/BoardView';
 import { TimelineView } from './components/timeline/TimelineView';
 import { InspectorPanel } from './components/inspector/InspectorPanel';
 import { SettingsModal } from './components/settings/SettingsModal';
+import { ProductTour } from './components/tour/ProductTour';
 
 function App() {
   const view = useStore((s) => s.view);
@@ -14,7 +15,10 @@ function App() {
   const activeCaseId = useStore((s) => s.activeCaseId);
   const selectedEntityId = useStore((s) => s.selectedEntityId);
   const hasSelection = useStore((s) => Boolean(s.selectedEntityId || s.selectedConnectionId));
+  const onboardingComplete = useStore((s) => s.onboardingComplete);
+  const setOnboardingComplete = useStore((s) => s.setOnboardingComplete);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const collab = useCollabPeers();
 
   useEffect(() => {
@@ -25,12 +29,22 @@ function App() {
     setLocalSelection(selectedEntityId);
   }, [selectedEntityId]);
 
+  useEffect(() => {
+    if (!onboardingComplete && activeCaseId) setTourOpen(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const finishTour = () => {
+    setTourOpen(false);
+    setOnboardingComplete(true);
+  };
+
   return (
     <div className="flex h-screen w-screen overflow-hidden bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Toolbar onOpenSettings={() => setSettingsOpen(true)} collab={collab} />
-        <div className="min-h-0 flex-1">
+        <Toolbar onOpenSettings={() => setSettingsOpen(true)} onOpenTour={() => setTourOpen(true)} collab={collab} />
+        <div className="min-h-0 flex-1" data-tour="tour-canvas">
           {activeCaseId ? (
             view === 'board' ? <BoardView peers={collab.peers} /> : <TimelineView />
           ) : (
@@ -41,6 +55,7 @@ function App() {
         </div>
       </div>
       <div
+        data-tour="tour-inspector"
         className={`shrink-0 overflow-hidden border-neutral-200 bg-white transition-[width] duration-200 ease-out dark:border-neutral-700 dark:bg-neutral-900 ${
           hasSelection ? 'w-72 border-l' : 'w-0 border-l-0'
         }`}
@@ -51,6 +66,7 @@ function App() {
       </div>
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {tourOpen && <ProductTour onFinish={finishTour} />}
     </div>
   );
 }

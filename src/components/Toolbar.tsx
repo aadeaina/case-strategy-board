@@ -1,14 +1,16 @@
 import { useRef, useState } from 'react';
-import { LayoutGrid, GanttChartSquare, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles } from 'lucide-react';
+import { LayoutGrid, GanttChartSquare, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles, HelpCircle } from 'lucide-react';
 import { useStore } from '../lib/store';
 import type { Peer } from '../lib/collab';
 import { ExtractModal } from './extract/ExtractModal';
 
 export function Toolbar({
   onOpenSettings,
+  onOpenTour,
   collab,
 }: {
   onOpenSettings: () => void;
+  onOpenTour: () => void;
   collab: { connected: boolean; peers: Peer[] };
 }) {
   const collabEnabled = useStore((s) => s.collabEnabled);
@@ -55,7 +57,10 @@ export function Toolbar({
         </div>
       )}
 
-      <div className="flex shrink-0 items-center rounded-md border border-neutral-200 p-0.5 dark:border-neutral-700">
+      <div
+        className="flex shrink-0 items-center rounded-md border border-neutral-200 p-0.5 dark:border-neutral-700"
+        data-tour="tour-view-toggle"
+      >
         <button
           onClick={() => setView('board')}
           className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
@@ -79,7 +84,7 @@ export function Toolbar({
       </div>
 
       <div className="flex shrink-0 items-center gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-700">
-        <div className="relative">
+        <div className="relative" data-tour="tour-more">
           <button
             title="More actions"
             aria-label="More actions"
@@ -158,10 +163,18 @@ export function Toolbar({
         </button>
         <button
           title="Board configuration"
+          data-tour="tour-settings"
           onClick={onOpenSettings}
           className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
         >
           <Settings size={16} />
+        </button>
+        <button
+          title="Take the tour"
+          onClick={onOpenTour}
+          className="rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
+        >
+          <HelpCircle size={16} />
         </button>
       </div>
 

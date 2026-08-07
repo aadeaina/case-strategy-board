@@ -31,6 +31,8 @@ interface StoreState {
   searchQuery: string;
   settingsOpen: boolean;
   sidebarCollapsed: boolean;
+  onboardingComplete: boolean;
+  setOnboardingComplete: (done: boolean) => void;
 
   // collaboration — opt-in, points at a self-hosted sync server, no third party involved
   collabEnabled: boolean;
@@ -101,6 +103,8 @@ export const useStore = create<StoreState>()(
       searchQuery: '',
       settingsOpen: false,
       sidebarCollapsed: false,
+      onboardingComplete: false,
+      setOnboardingComplete: (done) => set({ onboardingComplete: done }),
 
       collabEnabled: false,
       syncServerUrl: 'ws://localhost:1234',
