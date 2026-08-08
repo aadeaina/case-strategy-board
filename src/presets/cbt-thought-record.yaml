@@ -1,0 +1,85 @@
+id: cbt-thought-record
+name: CBT Thought Record
+description: Trace the chain from a triggering situation through automatic thoughts, emotions, and behavior back to the core belief it reinforces — and capture the reframed thought that challenges it.
+
+entityTypes:
+  - id: situation
+    name: Situation
+    color: "#3b82f6"
+    icon: flag
+    fields:
+      - key: when
+        label: When
+      - key: where
+        label: Where / context
+
+  - id: thought
+    name: Automatic Thought
+    color: "#ef4444"
+    icon: lightbulb
+    fields:
+      - key: beliefStrength
+        label: Belief strength (0-100%)
+      - key: distortion
+        label: Cognitive distortion (e.g. catastrophizing)
+
+  - id: emotion
+    name: Emotion
+    color: "#f59e0b"
+    icon: alert-triangle
+    fields:
+      - key: intensity
+        label: Intensity (0-100%)
+      - key: physical
+        label: Physical sensations
+
+  - id: behavior
+    name: Behavior
+    color: "#a855f7"
+    icon: user
+    fields:
+      - key: kind
+        label: Coping or avoidance?
+      - key: effectiveness
+        label: How well did it work?
+
+  - id: core-belief
+    name: Core Belief
+    color: "#6366f1"
+    icon: layers
+    fields:
+      - key: strength
+        label: How true does it feel (0-100%)
+      - key: origin
+        label: Where this belief comes from
+
+relationshipTypes:
+  - id: triggered
+    name: Triggered
+    color: "#3b82f6"
+    dashed: false
+    directional: true
+
+  - id: led-to
+    name: Led to
+    color: "#f59e0b"
+    dashed: false
+    directional: true
+
+  - id: drove
+    name: Drove
+    color: "#a855f7"
+    dashed: false
+    directional: true
+
+  - id: reinforces
+    name: Reinforces
+    color: "#6366f1"
+    dashed: true
+    directional: true
+
+  - id: reframed-as
+    name: Reframed as
+    color: "#22c55e"
+    dashed: true
+    directional: true

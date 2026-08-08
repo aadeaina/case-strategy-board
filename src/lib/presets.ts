@@ -7,6 +7,7 @@ import salesWarRoomYaml from '../presets/sales-war-room.yaml?raw';
 import incidentPostmortemYaml from '../presets/incident-postmortem.yaml?raw';
 import programRiskMapYaml from '../presets/program-risk-map.yaml?raw';
 import storyBibleYaml from '../presets/story-bible.yaml?raw';
+import cbtThoughtRecordYaml from '../presets/cbt-thought-record.yaml?raw';
 
 const RAW_PRESETS = [
   investigationYaml,
@@ -15,6 +16,7 @@ const RAW_PRESETS = [
   incidentPostmortemYaml,
   programRiskMapYaml,
   storyBibleYaml,
+  cbtThoughtRecordYaml,
 ];
 
 export const PRESETS: Preset[] = RAW_PRESETS.map((raw) => load(raw) as Preset);
