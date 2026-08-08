@@ -14,6 +14,16 @@ import { getPreset, BLANK_PRESET } from './presets';
 
 const seed = seedDemoCase();
 
+// A 4-column grid (cards are ~224px wide) with light jitter, so entities added
+// back-to-back land with enough spacing to stay clickable rather than a purely
+// random spot in a small box, which reliably overlaps once more than 2-3 exist.
+function cascadePosition(existingCount: number): { x: number; y: number } {
+  const col = existingCount % 4;
+  const row = Math.floor(existingCount / 4);
+  const jitter = () => Math.random() * 30 - 15;
+  return { x: 120 + col * 260 + jitter(), y: 120 + row * 220 + jitter() };
+}
+
 interface StoreState {
   officerName: string;
   theme: ThemeMode;
@@ -48,7 +58,7 @@ interface StoreState {
   setActiveCase: (id: string) => void;
 
   // entity actions
-  addEntity: (typeId: string, position: { x: number; y: number }) => void;
+  addEntity: (typeId: string, position?: { x: number; y: number }) => void;
   updateEntity: (id: string, patch: Partial<EntityRecord>) => void;
   moveEntity: (id: string, position: { x: number; y: number }) => void;
   deleteEntity: (id: string) => void;
@@ -148,13 +158,14 @@ export const useStore = create<StoreState>()(
           const type = activeCase?.entityTypes.find((t) => t.id === typeId);
           const now = new Date().toISOString();
           const id = newId();
+          const resolvedPosition = position ?? cascadePosition(s.entities.filter((e) => e.caseId === s.activeCaseId).length);
           const entity: EntityRecord = {
             id,
             caseId: s.activeCaseId,
             typeId,
             name: `New ${type?.name ?? 'Entity'}`,
             description: '',
-            position,
+            position: resolvedPosition,
             customFields: {},
             createdBy: s.officerName,
             createdAt: now,

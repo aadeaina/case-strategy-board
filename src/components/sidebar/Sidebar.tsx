@@ -90,9 +90,7 @@ export function Sidebar() {
                 <button
                   key={type.id}
                   title={`Add ${type.name}`}
-                  onClick={() =>
-                    addEntity(type.id, { x: 120 + Math.random() * 280, y: 120 + Math.random() * 200 })
-                  }
+                  onClick={() => addEntity(type.id)}
                   className="flex h-8 w-8 items-center justify-center rounded-full hover:opacity-80"
                   style={{ background: type.color }}
                 >
@@ -194,12 +192,7 @@ export function Sidebar() {
                 return (
                   <button
                     key={type.id}
-                    onClick={() =>
-                      addEntity(type.id, {
-                        x: 120 + Math.random() * 280,
-                        y: 120 + Math.random() * 200,
-                      })
-                    }
+                    onClick={() => addEntity(type.id)}
                     className="flex w-full items-center gap-2 rounded-md border border-neutral-200 px-2.5 py-2 text-left text-sm text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   >
                     <div

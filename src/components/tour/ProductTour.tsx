@@ -95,6 +95,8 @@ export function ProductTour({ onFinish }: { onFinish: () => void }) {
           <h3 className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">{step.title}</h3>
           <button
             onClick={onFinish}
+            aria-label="Close tour"
+            title="Close tour"
             className="shrink-0 rounded p-0.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800"
           >
             <X size={15} />
