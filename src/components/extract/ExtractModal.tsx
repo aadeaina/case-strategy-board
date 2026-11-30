@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Sparkles, ShieldCheck } from 'lucide-react';
+import { Sparkles, ShieldCheck, Wand2 } from 'lucide-react';
+import { AiExtract } from './AiExtract';
 import { Modal } from '../common/Modal';
 import { useStore } from '../../lib/store';
 import { extractCandidates, type EntityCandidate, type ConnectionCandidate } from '../../lib/extraction';
@@ -28,6 +29,40 @@ function guessTypeId(kind: EntityCandidate['kind'], entityTypes: { id: string; n
 }
 
 export function ExtractModal({ onClose }: { onClose: () => void }) {
+  const aiProvider = useStore((s) => s.aiProvider);
+  const [mode, setMode] = useState<'ai' | 'pattern'>(aiProvider === 'off' ? 'pattern' : 'ai');
+  return (
+    <Modal title="Extract entities from text" onClose={onClose} width={680}>
+      <div className="mb-3 flex gap-1" role="tablist" aria-label="Extraction method">
+        {(
+          [
+            ['ai', 'With AI', Wand2],
+            ['pattern', 'Pattern matching (offline)', ShieldCheck],
+          ] as const
+        ).map(([id, label, Icon]) => (
+          <button
+            key={id}
+            role="tab"
+            aria-selected={mode === id}
+            onClick={() => setMode(id)}
+            disabled={id === 'ai' && aiProvider === 'off'}
+            title={id === 'ai' && aiProvider === 'off' ? 'Turn AI on in Settings → Preferences' : undefined}
+            className={`flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium disabled:opacity-40 ${
+              mode === id
+                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'
+            }`}
+          >
+            <Icon size={13} /> {label}
+          </button>
+        ))}
+      </div>
+      {mode === 'ai' ? <AiExtract onClose={onClose} /> : <PatternExtract onClose={onClose} />}
+    </Modal>
+  );
+}
+
+function PatternExtract({ onClose }: { onClose: () => void }) {
   const activeCase = useStore((s) => s.cases.find((c) => c.id === s.activeCaseId));
   const bulkAddEntities = useStore((s) => s.bulkAddEntities);
   const bulkAddConnections = useStore((s) => s.bulkAddConnections);
@@ -93,7 +128,7 @@ export function ExtractModal({ onClose }: { onClose: () => void }) {
   const acceptedConnCount = connections.filter((c) => connectionIncluded[c.id]).length;
 
   return (
-    <Modal title="Extract entities from text" onClose={onClose} width={620}>
+    <>
       <div className="mb-3 flex items-start gap-2 rounded-md bg-neutral-50 p-2.5 text-[11px] text-neutral-500 dark:bg-neutral-800/50 dark:text-neutral-400">
         <ShieldCheck size={14} className="mt-0.5 shrink-0" />
         <span>
@@ -109,7 +144,7 @@ export function ExtractModal({ onClose }: { onClose: () => void }) {
             onChange={(e) => setText(e.target.value)}
             rows={10}
             placeholder="Paste a report, interview notes, or transcript…"
-            className="mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
+            className="cb-input mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
           />
           <div className="flex justify-end gap-2">
             <button onClick={onClose} className="rounded-md px-3 py-1.5 text-sm text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800">
@@ -223,6 +258,6 @@ export function ExtractModal({ onClose }: { onClose: () => void }) {
           </div>
         </>
       )}
-    </Modal>
+    </>
   );
 }

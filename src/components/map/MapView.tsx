@@ -6,6 +6,7 @@ import { MapPin, X } from 'lucide-react';
 import { useStore } from '../../lib/store';
 import { ICONS } from '../../lib/icons';
 import type { EntityRecord } from '../../lib/types';
+import { useSkin } from '../../lib/skin';
 
 const DEFAULT_CENTER: [number, number] = [20, 0];
 const DEFAULT_ZOOM = 2;
@@ -41,6 +42,7 @@ function ClickToPlace() {
 
 function FitToEntities({ entities }: { entities: EntityRecord[] }) {
   const map = useMap();
+  const skin = useSkin();
   const key = entities.map((e) => `${e.geo!.lat},${e.geo!.lng}`).join('|');
 
   useEffect(() => {
@@ -50,10 +52,27 @@ function FitToEntities({ entities }: { entities: EntityRecord[] }) {
       return;
     }
     const bounds = L.latLngBounds(entities.map((e) => [e.geo!.lat, e.geo!.lng] as [number, number]));
-    map.fitBounds(bounds, { padding: [60, 60] });
+    // Glass floats the sidebar and toolbar over the map, so keep markers clear of them.
+    map.fitBounds(
+      bounds,
+      skin === 'glass' ? { paddingTopLeft: [320, 100], paddingBottomRight: [60, 60] } : { padding: [60, 60] },
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, skin]);
 
+  return null;
+}
+
+// Leaflet measures its container once; when the inspector or sidebar resizes
+// the pane afterwards, the uncovered strip stays blank until told to re-measure.
+function TrackContainerSize() {
+  const map = useMap();
+  useEffect(() => {
+    // Deferred a frame: re-measuring inside the callback triggers a ResizeObserver loop warning.
+    const observer = new ResizeObserver(() => requestAnimationFrame(() => map.invalidateSize()));
+    observer.observe(map.getContainer());
+    return () => observer.disconnect();
+  }, [map]);
   return null;
 }
 
@@ -95,6 +114,7 @@ export function MapView() {
         className="h-full w-full"
         style={{ background: '#e5e7eb' }}
       >
+        <TrackContainerSize />
         <TileLayer
           url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -157,7 +177,7 @@ export function MapView() {
       )}
 
       {unplaced.length > 0 && (
-        <div className="absolute bottom-3 left-3 right-3 z-[500] max-w-xs rounded-lg border border-neutral-200 bg-white/95 p-2.5 shadow-lg backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/95">
+        <div className="cb-float absolute bottom-3 left-3 right-3 z-[500] max-w-xs rounded-lg border border-neutral-200 bg-white/95 p-2.5 shadow-lg backdrop-blur dark:border-neutral-700 dark:bg-neutral-900/95">
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
             Not yet placed ({unplaced.length})
           </p>

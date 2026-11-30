@@ -42,16 +42,16 @@ export function TimelineView() {
   }
 
   return (
-    <div className="h-full overflow-auto bg-neutral-50 p-8 dark:bg-neutral-900">
+    <div className="cb-timeline h-full overflow-auto bg-neutral-50 p-8 dark:bg-neutral-900">
       {groups.length > 0 ? (
         <div className="relative flex min-w-max gap-10 pb-6">
-          <div className="absolute left-0 right-0 top-[86px] h-0.5 bg-neutral-300 dark:bg-neutral-700" />
+          <div className="cb-timeline-rail absolute left-0 right-0 top-[46px] h-0.5 bg-neutral-300 dark:bg-neutral-700" />
           {groups.map(([date, items]) => (
             <div key={date} className="relative flex w-56 flex-col items-center">
-              <div className="mb-4 rounded-full bg-neutral-800 px-3 py-1 text-[11px] font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900">
+              <div className="cb-date-pill mb-4 rounded-full bg-neutral-800 px-3 py-1 text-[11px] font-semibold text-white dark:bg-neutral-200 dark:text-neutral-900">
                 {date}
               </div>
-              <div className="z-10 mb-4 h-3 w-3 rounded-full border-2 border-white bg-neutral-800 dark:border-neutral-900 dark:bg-neutral-200" />
+              <div className="cb-timeline-dot z-10 mb-4 h-3 w-3 rounded-full border-2 border-white bg-neutral-800 dark:border-neutral-900 dark:bg-neutral-200" />
               <div className="flex flex-col gap-4">
                 {items.map((entity) => (
                   <EntityCard

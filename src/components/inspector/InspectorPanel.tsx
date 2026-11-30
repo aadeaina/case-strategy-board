@@ -1,5 +1,7 @@
 import { Trash2, ShieldCheck, MapPin } from 'lucide-react';
 import { useStore } from '../../lib/store';
+import { SourceRefsField } from './SourceRefsField';
+import type { Confidence } from '../../lib/types';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -13,7 +15,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputClass =
-  'w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100';
+  'cb-input w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100';
 
 export function InspectorPanel() {
   const selectedEntityId = useStore((s) => s.selectedEntityId);
@@ -157,8 +159,13 @@ export function InspectorPanel() {
           </Field>
         ))}
 
-        <div className="mt-4 rounded-md bg-neutral-50 p-3 text-[11px] text-neutral-400 dark:bg-neutral-800/50">
-          <p>Logged by {entity.createdBy}</p>
+        <SourceRefsField target={{ entityId: entity.id }} refs={entity.sourceRefs ?? []} />
+
+        <div className="cb-meta mt-4 rounded-md bg-neutral-50 p-3 text-[11px] text-neutral-400 dark:bg-neutral-800/50">
+          <p>
+            Logged by {entity.createdBy}
+            {entity.origin === 'ai' ? ' · from an AI suggestion' : ''}
+          </p>
           <p>Created {new Date(entity.createdAt).toLocaleString()}</p>
           <p>Updated {new Date(entity.updatedAt).toLocaleString()}</p>
         </div>
@@ -201,6 +208,18 @@ export function InspectorPanel() {
           </select>
         </Field>
 
+        <Field label="Confidence">
+          <select
+            className={inputClass}
+            value={connection.confidence ?? 'confirmed'}
+            onChange={(e) => updateConnection(connection.id, { confidence: e.target.value as Confidence })}
+          >
+            <option value="confirmed">Confirmed</option>
+            <option value="suspected">Suspected</option>
+            <option value="disproven">Disproven</option>
+          </select>
+        </Field>
+
         <Field label="Note">
           <textarea
             className={inputClass}
@@ -210,8 +229,13 @@ export function InspectorPanel() {
           />
         </Field>
 
-        <div className="mt-4 rounded-md bg-neutral-50 p-3 text-[11px] text-neutral-400 dark:bg-neutral-800/50">
-          <p>Logged by {connection.createdBy}</p>
+        <SourceRefsField target={{ connectionId: connection.id }} refs={connection.sourceRefs ?? []} />
+
+        <div className="cb-meta mt-4 rounded-md bg-neutral-50 p-3 text-[11px] text-neutral-400 dark:bg-neutral-800/50">
+          <p>
+            Logged by {connection.createdBy}
+            {connection.origin === 'ai' ? ' · from an AI suggestion' : ''}
+          </p>
           <p>Created {new Date(connection.createdAt).toLocaleString()}</p>
         </div>
       </div>

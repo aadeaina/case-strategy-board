@@ -111,7 +111,14 @@ export async function clickEmptyCanvas(page: Page) {
     [paneBox.x + paneBox.width - 16, paneBox.y + paneBox.height - 16],
     [paneBox.x + paneBox.width / 2, paneBox.y + paneBox.height - 16],
   ];
-  const clear = candidates.find(([x, y]) => !overlapsAnyNode(x, y));
+  // Floating board tools and panels sit over the canvas too: only use a point
+  // where the pane itself is what receives the click.
+  const paneAt = await Promise.all(
+    candidates.map(([x, y]) =>
+      page.evaluate(([px, py]) => document.elementFromPoint(px, py)?.classList.contains('react-flow__pane') ?? false, [x, y]),
+    ),
+  );
+  const clear = candidates.find(([x, y], i) => paneAt[i] && !overlapsAnyNode(x, y));
   if (!clear) throw new Error('Could not find an empty canvas point clear of every node');
   await page.mouse.click(clear[0], clear[1]);
 }

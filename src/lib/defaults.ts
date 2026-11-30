@@ -1,11 +1,12 @@
 import { v4 as uuid } from 'uuid';
-import type { CaseRecord, ConnectionRecord, EntityRecord } from './types';
+import type { CaseRecord, ConnectionRecord, EntityRecord, SourceRecord } from './types';
 import { getPreset } from './presets';
 
 export function seedDemoCase(): {
   cases: CaseRecord[];
   entities: EntityRecord[];
   connections: ConnectionRecord[];
+  sources: SourceRecord[];
 } {
   const caseId = 'demo-case';
   const now = new Date().toISOString();
@@ -90,7 +91,23 @@ export function seedDemoCase(): {
     c('c7', 'p2', 'ev2', 'alibi', 'Claims travel receipts contradict transfer timing.'),
   ];
 
-  return { cases, entities, connections };
+  const sources: SourceRecord[] = [
+    {
+      id: 'src-nightfall-1',
+      caseId,
+      title: 'Patrol report, 31 July',
+      kind: 'text',
+      createdAt: now,
+      createdBy: officer,
+      content: `Officers responded to the Harbor District Warehouse at 900 Harbor Rd. at 23:40 on 30 July after a noise complaint. A grey sedan registered to Marcus Doyle was parked at the loading bay. The warehouse lease is held by Cho & Doyle Holdings LLC; the site manager, Dana Whitlock, said she had not seen Doyle there since June.
+
+A burner phone was recovered from the sedan's glovebox on 31 July. The SIM was purchased with cash at a kiosk on 12th Street. The handset's call log shows four calls to a number registered to Dana Whitlock between 28 and 30 July.
+
+Irene Cho told detectives she was in Denver from 27 to 30 July. Bank records obtained on 2 August show the $240,000 wire transfer was authorised from a device at the Cho & Doyle office on 29 July at 16:05.`,
+    },
+  ];
+
+  return { cases, entities, connections, sources };
 }
 
 export const newId = () => uuid();

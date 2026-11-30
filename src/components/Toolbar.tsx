@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { LayoutGrid, GanttChartSquare, Map, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles, HelpCircle } from 'lucide-react';
+import { LayoutGrid, GanttChartSquare, Map, Settings, Moon, Sun, Download, Upload, MoreVertical, Sparkles, HelpCircle, Blend, Columns2, Database, Wand2, Library } from 'lucide-react';
+import { useSkin, setSkin, openOtherSkinInNewTab } from '../lib/skin';
 import { useStore } from '../lib/store';
 import type { Peer } from '../lib/collab';
 import { ExtractModal } from './extract/ExtractModal';
@@ -23,13 +24,20 @@ export function Toolbar({
   const setTheme = useStore((s) => s.setTheme);
   const exportCase = useStore((s) => s.exportCase);
   const importCase = useStore((s) => s.importCase);
+  const loadSampleBoards = useStore((s) => s.loadSampleBoards);
+  const skin = useSkin();
+  const assistantOpen = useStore((s) => s.assistantOpen);
+  const setAssistantOpen = useStore((s) => s.setAssistantOpen);
+  const openSources = useStore((s) => s.openSources);
+  const sourceCount = useStore((s) => s.sources.filter((src) => src.caseId === s.activeCaseId).length);
+  const otherSkinName = skin === 'glass' ? 'Classic' : 'Glass';
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [extractOpen, setExtractOpen] = useState(false);
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-4 dark:border-neutral-700 dark:bg-neutral-900">
+    <header className="cb-toolbar flex h-14 shrink-0 items-center gap-3 border-b border-neutral-200 bg-white px-4 dark:border-neutral-700 dark:bg-neutral-900">
       <input
         value={activeCase?.name ?? ''}
         onChange={(e) => activeCaseId && updateCase(activeCaseId, { name: e.target.value })}
@@ -58,14 +66,14 @@ export function Toolbar({
       )}
 
       <div
-        className="flex shrink-0 items-center rounded-md border border-neutral-200 p-0.5 dark:border-neutral-700"
+        className="cb-segment flex shrink-0 items-center rounded-md border border-neutral-200 p-0.5 dark:border-neutral-700"
         data-tour="tour-view-toggle"
       >
         <button
           onClick={() => setView('board')}
           className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
             view === 'board'
-              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+              ? 'is-active bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
           }`}
         >
@@ -75,7 +83,7 @@ export function Toolbar({
           onClick={() => setView('timeline')}
           className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
             view === 'timeline'
-              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+              ? 'is-active bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
           }`}
         >
@@ -85,13 +93,27 @@ export function Toolbar({
           onClick={() => setView('map')}
           className={`flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium ${
             view === 'map'
-              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+              ? 'is-active bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
               : 'text-neutral-500 hover:text-neutral-800'
           }`}
         >
           <Map size={13} /> Map
         </button>
       </div>
+
+      <button
+        onClick={() => setAssistantOpen(!assistantOpen)}
+        aria-pressed={assistantOpen}
+        title="Assistant (⌘K)"
+        className={`cb-assistant-btn flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium ${
+          assistantOpen
+            ? 'is-active border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
+            : 'border-neutral-200 text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800'
+        }`}
+      >
+        <Sparkles size={13} /> Assistant
+        <kbd className="hidden font-sans text-[10px] opacity-60 lg:inline">⌘K</kbd>
+      </button>
 
       <div className="flex shrink-0 items-center gap-0.5 border-l border-neutral-200 pl-2 dark:border-neutral-700">
         <div className="relative" data-tour="tour-more">
@@ -109,7 +131,7 @@ export function Toolbar({
           {moreOpen && (
             <>
               <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} />
-              <div className="absolute right-0 top-full z-50 mt-1 w-48 overflow-hidden rounded-md border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
+              <div className="cb-menu absolute right-0 top-full z-50 mt-1 w-56 overflow-hidden rounded-md border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-700 dark:bg-neutral-800">
                 <button
                   onClick={() => {
                     setMoreOpen(false);
@@ -117,7 +139,16 @@ export function Toolbar({
                   }}
                   className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
                 >
-                  <Sparkles size={14} /> Extract from text
+                  <Wand2 size={14} /> Extract from text
+                </button>
+                <button
+                  onClick={() => {
+                    setMoreOpen(false);
+                    openSources();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                >
+                  <Library size={14} /> Sources{sourceCount ? ` (${sourceCount})` : ''}
                 </button>
                 <div className="my-1 border-t border-neutral-100 dark:border-neutral-700" />
                 <button
@@ -146,6 +177,25 @@ export function Toolbar({
                 >
                   <Upload size={14} /> Import board
                 </button>
+                <button
+                  onClick={() => {
+                    setMoreOpen(false);
+                    loadSampleBoards();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                >
+                  <Database size={14} /> Load sample boards
+                </button>
+                <div className="my-1 border-t border-neutral-100 dark:border-neutral-700" />
+                <button
+                  onClick={() => {
+                    setMoreOpen(false);
+                    openOtherSkinInNewTab();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-neutral-600 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-700"
+                >
+                  <Columns2 size={14} /> Compare with {otherSkinName}
+                </button>
               </div>
             </>
           )}
@@ -164,6 +214,17 @@ export function Toolbar({
           }}
         />
 
+        <button
+          title={`Switch to ${otherSkinName} skin`}
+          aria-label={`Switch to ${otherSkinName} skin`}
+          aria-pressed={skin === 'glass'}
+          onClick={() => setSkin(skin === 'glass' ? 'classic' : 'glass')}
+          className={`rounded-md p-1.5 text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
+            skin === 'glass' ? 'is-active' : ''
+          }`}
+        >
+          <Blend size={16} />
+        </button>
         <button
           title="Toggle theme"
           onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}

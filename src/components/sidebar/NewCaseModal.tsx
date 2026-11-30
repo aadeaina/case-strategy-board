@@ -17,14 +17,14 @@ export function NewCaseModal({ onClose }: { onClose: () => void }) {
       <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">Board name</label>
       <input
         autoFocus
-        className="mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
+        className="cb-input mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder="e.g. Q3 Feature Discovery"
       />
       <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">Description</label>
       <textarea
-        className="mb-4 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
+        className="cb-input mb-4 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
         rows={2}
         value={description}
         onChange={(e) => setDescription(e.target.value)}

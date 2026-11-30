@@ -88,7 +88,7 @@ export function ProductTour({ onFinish }: { onFinish: () => void }) {
       )}
 
       <div
-        className="absolute w-80 rounded-xl border border-neutral-200 bg-white p-4 shadow-2xl transition-all duration-200 ease-out dark:border-neutral-700 dark:bg-neutral-900"
+        className="cb-modal cb-tour absolute w-80 rounded-xl border border-neutral-200 bg-white p-4 shadow-2xl transition-all duration-200 ease-out dark:border-neutral-700 dark:bg-neutral-900"
         style={cardStyle}
       >
         <div className="mb-2 flex items-start justify-between gap-2">

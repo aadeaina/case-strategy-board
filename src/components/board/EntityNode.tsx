@@ -8,7 +8,7 @@ const handleStyle = (color: string) => ({
   width: 10,
   height: 10,
   background: color,
-  border: '2px solid white',
+  border: '2px solid var(--handle-ring, white)',
 });
 
 function EntityNodeInner({ data, selected }: NodeProps<EntityFlowNode>) {
@@ -46,7 +46,7 @@ function EntityNodeInner({ data, selected }: NodeProps<EntityFlowNode>) {
       )}
 
       {entity.dateISO ? (
-        <p className="absolute -bottom-4 left-0 text-[10px] font-medium text-neutral-400 dark:text-neutral-500">
+        <p className="cb-node-date absolute -bottom-4 left-0 text-[10px] font-medium text-neutral-400 dark:text-neutral-500">
           {entity.dateISO}
         </p>
       ) : null}

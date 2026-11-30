@@ -12,9 +12,12 @@
     "test:e2e": "playwright test",
     "test:e2e:report": "playwright show-report",
     "server": "node server/sync-server.mjs",
-    "serve:dist": "node server/static-server.mjs"
+    "serve:dist": "node server/static-server.mjs",
+    "ai-server": "node server/ai-server.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@dagrejs/dagre": "^3.1.4",
     "@xyflow/react": "^12.11.2",
     "date-fns": "^4.4.0",
     "js-yaml": "^5.2.3",
