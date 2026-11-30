@@ -166,6 +166,13 @@ test.describe('Board tools', () => {
 
     await filter.getByRole('button', { name: 'People', exact: true }).click();
     await expect(page.locator('.react-flow__node:not([style*="visibility: hidden"])')).toHaveCount(2);
+    // Escape and a click outside (even outside the canvas) both close it.
+    await page.keyboard.press('Escape');
+    await expect(filter).toBeHidden();
+    await page.getByRole('button', { name: 'Filter' }).click();
+    await expect(filter).toBeVisible();
+    await page.locator('.cb-sidebar').click({ position: { x: 120, y: 700 } });
+    await expect(filter).toBeHidden();
   });
 
   test('path finding lights up the chain between two entities', async ({ page }) => {
@@ -202,6 +209,11 @@ test.describe('Board tools', () => {
     await page.getByRole('button', { name: 'Frame' }).click();
     await expect(page.locator('.cb-frame')).toHaveCount(1);
     await expect(page.locator('.cb-frame-label')).toHaveText('New frame');
+    // It lands clear of the cards, so its label can be double-clicked to rename it.
+    await page.locator('.cb-frame-label').dblclick();
+    await page.getByLabel('Frame label').fill('Financial trail');
+    await page.getByLabel('Frame label').press('Enter');
+    await expect(page.locator('.cb-frame-label')).toHaveText('Financial trail');
   });
 
   test('a board-facts briefing opens without AI', async ({ page }) => {

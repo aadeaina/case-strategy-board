@@ -38,8 +38,8 @@ const edgeTypes: EdgeTypes = { relationship: RelationshipEdge };
 // In the Glass skin the sidebar and toolbar float over the canvas, so fitting
 // the view has to leave room for them or nodes land under the chrome.
 // Both leave room at the top for the floating board tools.
-const GLASS_FIT: FitViewOptions = { padding: { top: '140px', left: '300px', right: '48px', bottom: '48px' } };
-const CLASSIC_FIT: FitViewOptions = { padding: { top: '72px', left: '32px', right: '32px', bottom: '32px' } };
+const GLASS_FIT: FitViewOptions = { padding: { top: '140px', left: '300px', right: '48px', bottom: '48px' }, maxZoom: 1.25 };
+const CLASSIC_FIT: FitViewOptions = { padding: { top: '72px', left: '32px', right: '32px', bottom: '32px' }, maxZoom: 1.25 };
 
 export function BoardView({ peers = [] }: { peers?: Peer[] }) {
   const activeCaseId = useStore((s) => s.activeCaseId);
@@ -70,8 +70,13 @@ export function BoardView({ peers = [] }: { peers?: Peer[] }) {
   const skin = useSkin();
   const fitViewOptions = skin === 'glass' ? GLASS_FIT : CLASSIC_FIT;
   const flowRef = useRef<ReactFlowInstance<BoardFlowNode, RelationshipFlowEdge> | null>(null);
+  // Refit when the board or skin changes. Skipped on an empty board: React Flow
+  // queues a fitView until nodes exist, so it would fire on the first entity
+  // added and zoom right into it.
+  const hasContent = entities.length > 0 || groups.length > 0;
   useEffect(() => {
-    flowRef.current?.fitView({ ...fitViewOptions, duration: 300 });
+    if (hasContent) flowRef.current?.fitView({ ...fitViewOptions, duration: 300 });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fitViewOptions, activeCaseId]);
 
   // Clicking a node opens the inspector on the right: Glass floats it over the
@@ -262,11 +267,26 @@ export function BoardView({ peers = [] }: { peers?: Peer[] }) {
     setTimeout(() => flowRef.current?.fitView({ ...fitViewOptions, duration: 400 }), 50);
   };
 
+  // New frames go in empty space below everything on the board (entities and
+  // other frames), not on top of cards and edges, then the view widens to show it.
   const onAddFrame = () => {
     const flow = flowRef.current;
-    const pane = document.querySelector('.react-flow')?.getBoundingClientRect();
-    const center = flow && pane ? flow.screenToFlowPosition({ x: pane.x + pane.width / 2, y: pane.y + pane.height / 2 }) : { x: 0, y: 0 };
-    addGroup('New frame', { x: center.x - 280, y: center.y - 180 });
+    const boxes = [
+      ...entities.map((e) => ({ ...e.position, ...(measured[e.id] ?? { width: 240, height: 110 }) })),
+      ...groups.map((g) => ({ ...g.position, ...g.size })),
+    ];
+    let position = { x: 0, y: 0 };
+    if (boxes.length) {
+      position = { x: Math.min(...boxes.map((b) => b.x)), y: Math.max(...boxes.map((b) => b.y + b.height)) + 80 };
+    } else if (flow) {
+      const pane = document.querySelector('.react-flow')?.getBoundingClientRect();
+      if (pane) {
+        const c = flow.screenToFlowPosition({ x: pane.x + pane.width / 2, y: pane.y + pane.height / 2 });
+        position = { x: c.x - 280, y: c.y - 180 };
+      }
+    }
+    addGroup('New frame', position);
+    setTimeout(() => flowRef.current?.fitView({ ...fitViewOptions, duration: 400 }), 50);
   };
 
   const onNodesChange = useCallback(
