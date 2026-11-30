@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Crosshair, Route, Filter, Network, SquareDashed, X, Undo2, Bookmark, Trash2 } from 'lucide-react';
 import { useStore, filtersActive, EMPTY_FILTERS } from '../../lib/store';
 import type { Confidence } from '../../lib/types';
@@ -39,6 +39,24 @@ export function BoardTools({
   const setHighlight = useStore((s) => s.setHighlight);
   const filters = useStore((s) => s.filters);
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterRef = useRef<HTMLDivElement>(null);
+
+  // Close on Escape or a press anywhere outside, sidebar and toolbar included.
+  useEffect(() => {
+    if (!filterOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!filterRef.current?.contains(e.target as Node)) setFilterOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setFilterOpen(false);
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [filterOpen]);
 
   return (
     <div className="cb-board-tools pointer-events-none absolute left-3 top-3 z-10 flex flex-col items-start gap-2">
@@ -58,7 +76,7 @@ export function BoardTools({
         >
           <Route size={14} /> {pathMode ? `Pick ${2 - pathCount} more` : 'Path'}
         </button>
-        <div className="relative">
+        <div className="relative" ref={filterRef}>
           <button
             className={`${toolBtn} ${filtersActive(filters) ? activeBtn : ''}`}
             onClick={() => setFilterOpen((v) => !v)}
@@ -66,7 +84,7 @@ export function BoardTools({
           >
             <Filter size={14} /> Filter
           </button>
-          {filterOpen && <FilterPopover onClose={() => setFilterOpen(false)} />}
+          {filterOpen && <FilterPopover />}
         </div>
         <span className="mx-0.5 h-5 w-px bg-neutral-200 dark:bg-neutral-700" />
         {canUndoLayout ? (
@@ -99,7 +117,7 @@ export function BoardTools({
   );
 }
 
-function FilterPopover({ onClose }: { onClose: () => void }) {
+function FilterPopover() {
   const activeCaseId = useStore((s) => s.activeCaseId);
   const entityTypes = useStore((s) => s.cases.find((c) => c.id === s.activeCaseId)?.entityTypes ?? []);
   const filters = useStore((s) => s.filters);
@@ -115,7 +133,6 @@ function FilterPopover({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div className="fixed inset-0 z-40" onClick={onClose} />
       <div
         role="dialog"
         aria-label="Filter the board"
