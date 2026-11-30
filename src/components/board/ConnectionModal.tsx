@@ -34,7 +34,7 @@ export function ConnectionModal({
         Relationship type
       </label>
       <select
-        className="mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
+        className="cb-input mb-3 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
         value={relTypeId}
         onChange={(e) => setRelTypeId(e.target.value)}
       >
@@ -47,7 +47,7 @@ export function ConnectionModal({
 
       <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">Note (optional)</label>
       <textarea
-        className="mb-4 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
+        className="cb-input mb-4 w-full rounded-md border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-600 dark:bg-neutral-800"
         rows={3}
         value={note}
         onChange={(e) => setNote(e.target.value)}

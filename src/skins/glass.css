@@ -1,0 +1,777 @@
+/*
+ * Glass skin.
+ *
+ * Everything here is scoped to html[data-skin="glass"], so the Classic skin is
+ * untouched. The idea: the canvas runs edge to edge and the chrome (sidebar,
+ * toolbar, inspector, map/board controls) floats over it as frosted panels, so
+ * the blur is showing your actual board through the UI as you pan — not a
+ * decorative gradient behind a static form.
+ *
+ * Rules here are unlayered, so they win over Tailwind's layered utilities
+ * without !important. The few !important flags override inline styles set by
+ * components (type colours on cards and edge labels).
+ */
+
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/onest-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Onest';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/fonts/onest-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-400-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-400-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-500-latin.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/ibm-plex-mono-500-latin-ext.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---------- Tokens ---------- */
+
+html[data-skin='glass'] {
+  --g-ink: #0f172a;
+  --g-muted: #475569;
+  --g-faint: #64748b;
+  --g-accent: #0f766e;
+  --g-accent-soft: rgba(15, 118, 110, 0.14);
+
+  --g-backdrop:
+    radial-gradient(60rem 40rem at 8% 0%, rgba(125, 211, 197, 0.35), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 100%, rgba(147, 197, 253, 0.38), transparent 60%),
+    radial-gradient(40rem 30rem at 85% 10%, rgba(253, 216, 170, 0.3), transparent 60%),
+    #eef2f6;
+
+  --g-panel: rgba(255, 255, 255, 0.58);
+  --g-panel-strong: rgba(255, 255, 255, 0.8);
+  --g-hairline: rgba(15, 23, 42, 0.09);
+  --g-edge-light: rgba(255, 255, 255, 0.75);
+  --g-shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 10px 30px -10px rgba(15, 23, 42, 0.18);
+  --g-shadow-lift: 0 2px 4px rgba(15, 23, 42, 0.06), 0 18px 40px -12px rgba(15, 23, 42, 0.26);
+  --g-blur: blur(22px) saturate(1.7);
+  --g-raised: rgba(255, 255, 255, 0.92);
+
+  --board-dot: rgba(15, 23, 42, 0.13);
+  --handle-ring: #fff;
+
+  /* Re-point Tailwind's neutral scale so the existing utilities read as
+     hairlines and tints on glass instead of solid greys. */
+  --color-neutral-50: rgba(255, 255, 255, 0.5);
+  --color-neutral-100: rgba(15, 23, 42, 0.06);
+  --color-neutral-200: rgba(15, 23, 42, 0.09);
+  --color-neutral-300: rgba(15, 23, 42, 0.15);
+  --color-neutral-400: #64748b;
+  --color-neutral-500: #475569;
+  --color-neutral-600: #334155;
+  --color-neutral-800: #1e293b;
+
+}
+
+/* index.css sets the font on body, so the skin's face has to land there too. */
+html[data-skin='glass'] body {
+  font-family: 'Onest', system-ui, sans-serif;
+}
+
+html.dark[data-skin='glass'] {
+  --g-ink: #e8edf4;
+  --g-muted: #a7b1c2;
+  --g-faint: #8590a3;
+  --g-accent: #5eead4;
+  --g-accent-soft: rgba(94, 234, 212, 0.14);
+
+  --g-backdrop:
+    radial-gradient(60rem 40rem at 5% 0%, rgba(20, 128, 116, 0.28), transparent 60%),
+    radial-gradient(50rem 36rem at 100% 100%, rgba(37, 84, 170, 0.3), transparent 60%),
+    radial-gradient(36rem 28rem at 80% 5%, rgba(170, 104, 40, 0.14), transparent 60%),
+    #07090d;
+
+  --g-panel: rgba(20, 24, 32, 0.55);
+  --g-panel-strong: rgba(24, 28, 38, 0.78);
+  --g-hairline: rgba(255, 255, 255, 0.08);
+  --g-edge-light: rgba(255, 255, 255, 0.07);
+  --g-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 36px -10px rgba(0, 0, 0, 0.65);
+  --g-shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.35), 0 20px 44px -12px rgba(0, 0, 0, 0.75);
+  --g-raised: rgba(255, 255, 255, 0.12);
+
+  --board-dot: rgba(255, 255, 255, 0.08);
+  --handle-ring: #141821;
+
+  /* 300 is dark mode's secondary text colour (dark:text-neutral-300). */
+  --color-neutral-300: #c9d1dc;
+  --color-neutral-400: #8590a3;
+  --color-neutral-500: #a7b1c2;
+  --color-neutral-600: rgba(255, 255, 255, 0.13);
+  --color-neutral-700: rgba(255, 255, 255, 0.09);
+  --color-neutral-800: rgba(255, 255, 255, 0.07);
+}
+
+/* ---------- Browser surfaces ---------- */
+
+html[data-skin='glass'] ::selection {
+  background: var(--g-accent-soft);
+  color: inherit;
+}
+html[data-skin='glass'] :focus-visible {
+  outline: 2px solid var(--g-accent);
+  outline-offset: 2px;
+}
+html[data-skin='glass'] * {
+  scrollbar-width: thin;
+  scrollbar-color: var(--g-hairline) transparent;
+}
+html[data-skin='glass'] input,
+html[data-skin='glass'] textarea {
+  caret-color: var(--g-accent);
+}
+
+/* ---------- Layout: full-bleed canvas, floating chrome ---------- */
+
+html[data-skin='glass'] .cb-app {
+  position: relative;
+  background: var(--g-backdrop);
+  color: var(--g-ink);
+  --g-gap: 12px;
+  --g-side-w: 16rem;
+  --g-bar-h: 52px;
+  --g-top: calc(var(--g-gap) * 2 + var(--g-bar-h));
+}
+html[data-skin='glass'] .cb-app:has(.cb-sidebar.is-collapsed) {
+  --g-side-w: 3.5rem;
+}
+
+html[data-skin='glass'] .cb-main,
+html[data-skin='glass'] .cb-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+/* The canvas gets its own stacking context so Leaflet's panes (z-index 400+)
+   and React Flow's layers can never rise above the floating chrome. */
+html[data-skin='glass'] .cb-canvas {
+  z-index: 0;
+}
+
+/* Small leaf panels can carry the blur directly. */
+html[data-skin='glass'] .cb-float,
+html[data-skin='glass'] .react-flow__controls,
+html[data-skin='glass'] .react-flow__minimap,
+html[data-skin='glass'] .leaflet-control-zoom {
+  background: var(--g-panel);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 1px solid var(--g-hairline);
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow);
+}
+
+/* The big chrome panels host modals and menus with position: fixed. A
+   backdrop-filter on the panel itself would become their containing block and
+   trap them inside it, so the frosted layer lives on a pseudo-element. */
+html[data-skin='glass'] .cb-sidebar,
+html[data-skin='glass'] .cb-toolbar,
+html[data-skin='glass'] .cb-inspector {
+  background: transparent;
+  border: 1px solid var(--g-hairline);
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow);
+}
+html[data-skin='glass'] .cb-sidebar::before,
+html[data-skin='glass'] .cb-toolbar::before,
+html[data-skin='glass'] .cb-inspector::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--g-panel);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  pointer-events: none;
+}
+
+html[data-skin='glass'] .cb-sidebar {
+  position: absolute;
+  z-index: 20;
+  top: var(--g-gap);
+  left: var(--g-gap);
+  bottom: var(--g-gap);
+  height: auto;
+  border-radius: 18px;
+}
+
+html[data-skin='glass'] .cb-toolbar {
+  position: absolute;
+  z-index: 20;
+  top: var(--g-gap);
+  right: var(--g-gap);
+  left: calc(var(--g-side-w) + var(--g-gap) * 2);
+  height: var(--g-bar-h);
+  border-radius: 16px;
+  padding-inline: 14px 10px;
+}
+
+html[data-skin='glass'] .cb-inspector {
+  position: absolute;
+  z-index: 20;
+  top: var(--g-top);
+  right: var(--g-gap);
+  bottom: var(--g-gap);
+  border-radius: 18px;
+  opacity: 0;
+  transform: translateX(12px);
+  pointer-events: none;
+  transition:
+    width 260ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-skin='glass'] .cb-inspector.is-open {
+  width: 19rem;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+html[data-skin='glass'] .cb-inspector > div {
+  width: 19rem;
+}
+
+/* Keep canvas controls clear of the floating chrome. */
+html[data-skin='glass'] .react-flow__panel.bottom.left {
+  left: calc(var(--g-side-w) + var(--g-gap));
+  bottom: 0;
+}
+html[data-skin='glass'] .react-flow__panel.bottom.right {
+  transition: right 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-skin='glass'] .cb-app:has(.cb-inspector.is-open) .react-flow__panel.bottom.right {
+  right: calc(19rem + var(--g-gap));
+}
+
+/* ---------- Toolbar ---------- */
+
+html[data-skin='glass'] .cb-toolbar > input {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--g-ink);
+}
+html[data-skin='glass'] .cb-toolbar > div:last-of-type {
+  border-left-color: var(--g-hairline);
+}
+html[data-skin='glass'] .cb-toolbar button {
+  border-radius: 9px;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+html[data-skin='glass'] .cb-toolbar button.is-active {
+  color: var(--g-accent);
+  background: var(--g-accent-soft);
+}
+
+html[data-skin='glass'] .cb-segment {
+  border: 0;
+  border-radius: 11px;
+  padding: 3px;
+  background: rgba(15, 23, 42, 0.06);
+  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+html.dark[data-skin='glass'] .cb-segment {
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+html[data-skin='glass'] .cb-segment button {
+  padding: 5px 11px;
+  border-radius: 8px;
+  color: var(--g-muted);
+  font-size: 12.5px;
+}
+html[data-skin='glass'] .cb-segment button:hover {
+  color: var(--g-ink);
+}
+html[data-skin='glass'] .cb-segment button.is-active,
+html[data-skin='glass'] .cb-board-row.is-active {
+  background: var(--g-raised);
+  color: var(--g-ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 2px 8px -2px rgba(15, 23, 42, 0.12);
+}
+html.dark[data-skin='glass'] .cb-segment button.is-active,
+html.dark[data-skin='glass'] .cb-board-row.is-active {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 2px 8px -2px rgba(0, 0, 0, 0.5);
+}
+
+html[data-skin='glass'] .cb-menu {
+  background: var(--g-panel-strong);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border-color: var(--g-hairline);
+  border-radius: 14px;
+  padding: 5px;
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow-lift);
+}
+html[data-skin='glass'] .cb-menu button {
+  border-radius: 8px;
+  color: var(--g-ink);
+}
+
+/* ---------- Sidebar ---------- */
+
+html[data-skin='glass'] .cb-sidebar > div {
+  border-color: var(--g-hairline);
+}
+html[data-skin='glass'] .cb-board-row {
+  border-radius: 9px;
+  color: var(--g-muted);
+}
+html[data-skin='glass'] .cb-palette-item {
+  border-color: var(--g-hairline);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.34);
+  color: var(--g-ink);
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+html.dark[data-skin='glass'] .cb-palette-item {
+  background: rgba(255, 255, 255, 0.03);
+}
+html[data-skin='glass'] .cb-palette-item:hover {
+  background: var(--g-raised);
+  border-color: rgba(15, 23, 42, 0.14);
+}
+html[data-skin='glass'] .cb-palette-item:active {
+  transform: scale(0.985);
+}
+html[data-skin='glass'] .cb-palette-item > div,
+html[data-skin='glass'] .cb-sidebar.is-collapsed button[style] {
+  border-radius: 7px;
+}
+
+/* ---------- Inputs ---------- */
+
+html[data-skin='glass'] .cb-input {
+  background: rgba(255, 255, 255, 0.62);
+  border-color: var(--g-hairline);
+  border-radius: 10px;
+  color: var(--g-ink);
+  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+html.dark[data-skin='glass'] .cb-input {
+  background: rgba(0, 0, 0, 0.22);
+}
+html[data-skin='glass'] .cb-input::placeholder {
+  color: var(--g-faint);
+}
+html[data-skin='glass'] .cb-input:focus {
+  outline: none;
+  border-color: var(--g-accent);
+  box-shadow: 0 0 0 3px var(--g-accent-soft);
+}
+
+/* ---------- Inspector ---------- */
+
+html[data-skin='glass'] .cb-inspector label {
+  color: var(--g-faint);
+  letter-spacing: 0.05em;
+}
+html[data-skin='glass'] .cb-meta {
+  background: rgba(15, 23, 42, 0.04);
+  border: 1px solid var(--g-hairline);
+  border-radius: 12px;
+  color: var(--g-faint);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+}
+html.dark[data-skin='glass'] .cb-meta {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+/* ---------- Canvas ---------- */
+
+html[data-skin='glass'] .react-flow {
+  --xy-background-color: transparent;
+  background: transparent;
+}
+
+html[data-skin='glass'] .react-flow__controls {
+  border-radius: 12px;
+  overflow: hidden;
+}
+html[data-skin='glass'] .react-flow__controls-button {
+  background: transparent;
+  border-bottom-color: var(--g-hairline);
+  color: var(--g-ink);
+  width: 30px;
+  height: 30px;
+}
+html[data-skin='glass'] .react-flow__controls-button:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+html.dark[data-skin='glass'] .react-flow__controls-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+html[data-skin='glass'] .react-flow__controls-button svg {
+  fill: currentColor;
+}
+
+html[data-skin='glass'] .react-flow__minimap {
+  border-radius: 14px;
+  overflow: hidden;
+  --xy-minimap-background-color: transparent;
+  --xy-minimap-mask-background-color: rgba(238, 242, 246, 0.55);
+  --xy-minimap-mask-stroke-color: var(--g-accent);
+  --xy-minimap-mask-stroke-width: 1.5;
+}
+html.dark[data-skin='glass'] .react-flow__minimap {
+  --xy-minimap-mask-background-color: rgba(7, 9, 13, 0.55);
+}
+
+html[data-skin='glass'] .react-flow__handle {
+  opacity: 0.35;
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+html[data-skin='glass'] .react-flow__node:hover .react-flow__handle,
+html[data-skin='glass'] .react-flow__node.selected .react-flow__handle,
+html[data-skin='glass'] .react-flow__handle.connectingfrom,
+html[data-skin='glass'] .react-flow__handle.connectingto {
+  opacity: 1;
+}
+
+/* ---------- Entity cards ---------- */
+
+html[data-skin='glass'] .cb-card {
+  width: 15rem;
+  border-radius: 16px;
+  border: 1px solid var(--g-hairline) !important;
+  background: var(--g-panel-strong);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow) !important;
+  transition: box-shadow 180ms ease, border-color 180ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+html[data-skin='glass'] .cb-card:hover {
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow-lift) !important;
+}
+html[data-skin='glass'] .cb-card.is-selected {
+  border-color: var(--type-color) !important;
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--type-color) 22%, transparent),
+    var(--g-shadow-lift) !important;
+}
+
+html[data-skin='glass'] .cb-card-head {
+  background: transparent !important;
+  border-bottom: 0 !important;
+  padding: 12px 14px 4px;
+  gap: 10px;
+}
+html[data-skin='glass'] .cb-card-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--type-color) 16%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--type-color) 26%, transparent);
+}
+html[data-skin='glass'] .cb-card-icon svg {
+  stroke: color-mix(in oklab, var(--type-color) 78%, #000);
+  width: 15px;
+  height: 15px;
+}
+html.dark[data-skin='glass'] .cb-card-icon svg {
+  stroke: color-mix(in oklab, var(--type-color) 70%, #fff);
+}
+html[data-skin='glass'] .cb-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  color: var(--g-ink);
+}
+html[data-skin='glass'] .cb-card-type {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  margin-top: 1px;
+  color: color-mix(in oklab, var(--type-color) 62%, var(--g-ink)) !important;
+}
+html[data-skin='glass'] .cb-card-body {
+  padding: 4px 14px 13px;
+}
+html[data-skin='glass'] .cb-card-desc {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--g-muted);
+}
+html[data-skin='glass'] .cb-card img {
+  width: calc(100% - 16px);
+  margin: 8px 8px 0;
+  border-radius: 10px;
+}
+
+html[data-skin='glass'] .cb-node-date {
+  bottom: -20px;
+  left: 4px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 10.5px;
+  color: var(--g-faint);
+}
+
+/* ---------- Edges ---------- */
+
+html[data-skin='glass'] .cb-edge-label {
+  padding: 3px 9px;
+  font-size: 10.5px;
+  font-weight: 550;
+  letter-spacing: 0.005em;
+  background: var(--g-panel-strong);
+  -webkit-backdrop-filter: blur(10px) saturate(1.5);
+  backdrop-filter: blur(10px) saturate(1.5);
+  border-color: color-mix(in oklab, var(--rel-color) 38%, transparent) !important;
+  color: color-mix(in oklab, var(--rel-color) 68%, var(--g-ink)) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px -4px rgba(15, 23, 42, 0.16);
+}
+
+/* ---------- Timeline ---------- */
+
+html[data-skin='glass'] .cb-timeline {
+  background: transparent;
+  padding: calc(var(--g-top) + 16px) 32px 32px calc(var(--g-side-w) + var(--g-gap) * 2 + 20px);
+}
+html[data-skin='glass'] .cb-timeline-rail {
+  top: 48px;
+  height: 2px;
+  margin-top: -0.5px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, var(--g-accent) 35%, transparent) 4%,
+    color-mix(in oklab, var(--g-accent) 35%, transparent) 96%,
+    transparent
+  );
+}
+html[data-skin='glass'] .cb-date-pill {
+  background: var(--g-panel-strong);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+  border: 1px solid var(--g-hairline);
+  color: var(--g-ink);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  box-shadow: var(--g-shadow);
+}
+html[data-skin='glass'] .cb-timeline-dot {
+  background: var(--g-accent);
+  border-color: var(--handle-ring);
+  box-shadow: 0 0 0 4px var(--g-accent-soft);
+}
+
+/* ---------- Map ---------- */
+
+html[data-skin='glass'] .leaflet-top.leaflet-left {
+  top: calc(var(--g-top) - var(--g-gap));
+  left: calc(var(--g-side-w) + var(--g-gap));
+}
+html[data-skin='glass'] .leaflet-control-zoom {
+  border-radius: 12px !important;
+  overflow: hidden;
+}
+html[data-skin='glass'] .leaflet-control-zoom a {
+  background: transparent !important;
+  color: var(--g-ink) !important;
+  border-bottom-color: var(--g-hairline) !important;
+}
+html[data-skin='glass'] .cb-float {
+  left: calc(var(--g-side-w) + var(--g-gap) * 2);
+  bottom: var(--g-gap);
+  border-radius: 16px;
+}
+html[data-skin='glass'] .cb-canvas .top-3 {
+  top: calc(var(--g-top) - var(--g-gap) + 4px);
+}
+
+/* ---------- Modals and the tour ---------- */
+
+html[data-skin='glass'] .cb-overlay {
+  background: rgba(10, 14, 22, 0.26);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+html[data-skin='glass'] .cb-modal {
+  background: var(--g-panel-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  border-color: var(--g-hairline);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow-lift);
+  overflow: hidden;
+}
+html[data-skin='glass'] .cb-modal > div:first-child {
+  border-color: var(--g-hairline);
+}
+html[data-skin='glass'] .cb-modal h3 {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--g-ink);
+}
+
+/* ---------- Fallbacks ---------- */
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html[data-skin='glass'] {
+    --g-panel: rgba(255, 255, 255, 0.95);
+    --g-panel-strong: #fff;
+  }
+  html.dark[data-skin='glass'] {
+    --g-panel: rgba(20, 24, 32, 0.96);
+    --g-panel-strong: #181c26;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-skin='glass'] {
+    --g-panel: rgba(255, 255, 255, 0.96);
+    --g-panel-strong: #fff;
+  }
+  html.dark[data-skin='glass'] {
+    --g-panel: rgba(20, 24, 32, 0.97);
+    --g-panel-strong: #181c26;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin='glass'] .cb-inspector,
+  html[data-skin='glass'] .cb-card,
+  html[data-skin='glass'] .react-flow__panel.bottom.right {
+    transition: none;
+  }
+}
+
+/* ---------- Board tools, highlight chip, assistant, frames ---------- */
+
+html[data-skin='glass'] .cb-board-tools {
+  top: calc(var(--g-top) - 2px);
+  left: calc(var(--g-side-w) + var(--g-gap) * 2);
+}
+html[data-skin='glass'] .cb-tools-bar,
+html[data-skin='glass'] .cb-highlight-chip {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  border-color: var(--g-hairline);
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow);
+}
+html[data-skin='glass'] .cb-tools-bar {
+  border-radius: 12px;
+}
+/* Blur on a pseudo-element: the filter popover inside uses position: fixed. */
+html[data-skin='glass'] .cb-tools-bar::before,
+html[data-skin='glass'] .cb-highlight-chip::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--g-panel);
+  -webkit-backdrop-filter: var(--g-blur);
+  backdrop-filter: var(--g-blur);
+}
+html[data-skin='glass'] .cb-tools-bar button {
+  border-radius: 8px;
+  color: var(--g-ink);
+}
+html[data-skin='glass'] .cb-tools-bar button.is-active {
+  background: var(--g-accent-soft);
+  color: var(--g-accent);
+}
+html[data-skin='glass'] .cb-highlight-chip {
+  color: var(--g-ink);
+}
+
+html[data-skin='glass'] .cb-assistant {
+  bottom: var(--g-gap);
+  background: var(--g-panel-strong);
+  -webkit-backdrop-filter: blur(28px) saturate(1.8);
+  backdrop-filter: blur(28px) saturate(1.8);
+  border-color: var(--g-hairline);
+  border-radius: 20px;
+  box-shadow: inset 0 1px 0 var(--g-edge-light), var(--g-shadow-lift);
+}
+html[data-skin='glass'] .cb-assistant > div:first-child {
+  border-color: var(--g-hairline);
+}
+html[data-skin='glass'] .cb-assistant [role='tab'] {
+  border-radius: 8px;
+}
+html[data-skin='glass'] .cb-assistant [role='tab'][aria-selected='true'] {
+  background: var(--g-raised);
+  color: var(--g-ink);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+}
+html[data-skin='glass'] .cb-answer p:first-child {
+  color: var(--g-faint);
+}
+html[data-skin='glass'] .cb-citation {
+  border-color: var(--g-hairline);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.35);
+}
+html.dark[data-skin='glass'] .cb-citation {
+  background: rgba(0, 0, 0, 0.18);
+}
+html[data-skin='glass'] .cb-assistant-btn.is-active {
+  background: var(--g-accent-soft);
+  border-color: transparent;
+  color: var(--g-accent);
+}
+
+html[data-skin='glass'] .cb-frame {
+  border-radius: 22px;
+  border-width: 1.5px;
+  background: color-mix(in oklab, var(--frame-color) 6%, transparent) !important;
+}
+html[data-skin='glass'] .cb-frame-label {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+html[data-skin='glass'] .react-flow__node.is-lit .cb-card {
+  outline-color: var(--g-accent);
+}
+html[data-skin='glass'] .cb-source-text {
+  background: rgba(15, 23, 42, 0.035);
+  border: 1px solid var(--g-hairline);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+}
+html.dark[data-skin='glass'] .cb-source-text {
+  background: rgba(0, 0, 0, 0.2);
+}

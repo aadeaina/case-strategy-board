@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 demo-output
+test-results
+playwright-report
+blob-report
+playwright/.cache
 
 # Editor directories and files
 .vscode/*
@@ -23,3 +27,4 @@ demo-output
 *.njsproj
 *.sln
 *.sw?
+explore-output/

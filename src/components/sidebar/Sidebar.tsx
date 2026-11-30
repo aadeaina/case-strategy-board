@@ -47,7 +47,7 @@ export function Sidebar() {
 
   if (collapsed) {
     return (
-      <aside className="flex h-full w-14 shrink-0 flex-col items-center gap-1 border-r border-neutral-200 bg-white py-3 dark:border-neutral-700 dark:bg-neutral-900">
+      <aside className="cb-sidebar is-collapsed flex h-full w-14 shrink-0 flex-col items-center gap-1 border-r border-neutral-200 bg-white py-3 dark:border-neutral-700 dark:bg-neutral-900">
         <button
           onClick={toggleSidebar}
           title="Expand sidebar"
@@ -63,9 +63,9 @@ export function Sidebar() {
               key={c.id}
               title={c.name}
               onClick={() => setActiveCase(c.id)}
-              className={`flex h-8 w-8 items-center justify-center rounded-md ${
+              className={`cb-board-row flex h-8 w-8 items-center justify-center rounded-md ${
                 c.id === activeCaseId
-                  ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                  ? 'is-active bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                   : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800'
               }`}
             >
@@ -90,9 +90,7 @@ export function Sidebar() {
                 <button
                   key={type.id}
                   title={`Add ${type.name}`}
-                  onClick={() =>
-                    addEntity(type.id, { x: 120 + Math.random() * 280, y: 120 + Math.random() * 200 })
-                  }
+                  onClick={() => addEntity(type.id)}
                   className="flex h-8 w-8 items-center justify-center rounded-full hover:opacity-80"
                   style={{ background: type.color }}
                 >
@@ -109,15 +107,15 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
+    <aside className="cb-sidebar flex h-full w-64 shrink-0 flex-col border-r border-neutral-200 bg-white dark:border-neutral-700 dark:bg-neutral-900">
       <div className="flex items-center gap-2 border-b border-neutral-200 p-3 dark:border-neutral-700">
-        <div className="relative flex-1">
+        <div className="relative flex-1" data-tour="tour-search">
           <Search size={14} className="pointer-events-none absolute left-2.5 top-2.5 text-neutral-400" />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search entities…"
-            className="w-full rounded-md border border-neutral-300 bg-neutral-50 py-1.5 pl-8 pr-2 text-sm dark:border-neutral-600 dark:bg-neutral-800"
+            className="cb-input w-full rounded-md border border-neutral-300 bg-neutral-50 py-1.5 pl-8 pr-2 text-sm dark:border-neutral-600 dark:bg-neutral-800"
           />
         </div>
         <button
@@ -130,7 +128,7 @@ export function Sidebar() {
         </button>
       </div>
 
-      <div className="border-b border-neutral-200 p-3 dark:border-neutral-700">
+      <div className="border-b border-neutral-200 p-3 dark:border-neutral-700" data-tour="tour-boards">
         <SectionHeader
           label="Boards"
           open={boardsOpen}
@@ -151,9 +149,9 @@ export function Sidebar() {
             {cases.map((c) => (
               <div
                 key={c.id}
-                className={`group flex items-center gap-2 rounded-md px-2 py-1.5 text-sm cursor-pointer ${
+                className={`cb-board-row group flex items-center gap-2 rounded-md px-2 py-1.5 text-sm cursor-pointer ${
                   c.id === activeCaseId
-                    ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                    ? 'is-active bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
                     : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800'
                 }`}
                 onClick={() => setActiveCase(c.id)}
@@ -179,7 +177,7 @@ export function Sidebar() {
         )}
       </div>
 
-      <div className="flex-1 overflow-y-auto p-3">
+      <div className="flex-1 overflow-y-auto p-3" data-tour="tour-palette">
         <SectionHeader label="Add to board" open={paletteOpen} onToggle={() => setPaletteOpen((v) => !v)} />
         {paletteOpen && (
           <>
@@ -194,13 +192,8 @@ export function Sidebar() {
                 return (
                   <button
                     key={type.id}
-                    onClick={() =>
-                      addEntity(type.id, {
-                        x: 120 + Math.random() * 280,
-                        y: 120 + Math.random() * 200,
-                      })
-                    }
-                    className="flex w-full items-center gap-2 rounded-md border border-neutral-200 px-2.5 py-2 text-left text-sm text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                    onClick={() => addEntity(type.id)}
+                    className="cb-palette-item flex w-full items-center gap-2 rounded-md border border-neutral-200 px-2.5 py-2 text-left text-sm text-neutral-600 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   >
                     <div
                       className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full"

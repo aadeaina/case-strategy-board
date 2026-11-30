@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./skins/glass.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -25,4 +26,13 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+/* Entities lit by focus, path finding or an AI answer. */
+.react-flow__node.is-lit .cb-card {
+  outline: 2px solid var(--lit-ring, #0f766e);
+  outline-offset: 3px;
+}
+html.dark .react-flow__node.is-lit .cb-card {
+  --lit-ring: #5eead4;
 }

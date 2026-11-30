@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Plus, Trash2, X } from 'lucide-react';
 import { Modal } from '../common/Modal';
 import { useStore } from '../../lib/store';
+import { fetchAiStatus, type AiStatus } from '../../lib/ai/client';
 import { ICONS, ICON_NAMES } from '../../lib/icons';
 import type { CustomFieldDef } from '../../lib/types';
 
 type Tab = 'entity-types' | 'relationship-types' | 'preferences';
 
 const inputClass =
-  'rounded-md border border-neutral-300 bg-white px-2 py-1 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100';
+  'cb-input rounded-md border border-neutral-300 bg-white px-2 py-1 text-sm dark:border-neutral-600 dark:bg-neutral-800 dark:text-neutral-100';
 
 export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<Tab>('entity-types');
@@ -224,9 +225,13 @@ function PreferencesTab() {
   const setOfficerName = useStore((s) => s.setOfficerName);
   const theme = useStore((s) => s.theme);
   const setTheme = useStore((s) => s.setTheme);
+  const collabEnabled = useStore((s) => s.collabEnabled);
+  const setCollabEnabled = useStore((s) => s.setCollabEnabled);
+  const syncServerUrl = useStore((s) => s.syncServerUrl);
+  const setSyncServerUrl = useStore((s) => s.setSyncServerUrl);
 
   return (
-    <div className="space-y-4">
+    <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
       <div>
         <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">
           Your name
@@ -259,6 +264,118 @@ function PreferencesTab() {
           ))}
         </div>
       </div>
+
+      <div className="border-t border-neutral-200 pt-4 dark:border-neutral-700">
+        <label className="mb-1 flex items-center gap-2 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+          <input
+            type="checkbox"
+            checked={collabEnabled}
+            onChange={(e) => setCollabEnabled(e.target.checked)}
+          />
+          Live collaboration
+        </label>
+        <p className="mb-2 text-[11px] text-neutral-400">
+          Syncs this board in real time with anyone else pointed at the same sync server — a small process you
+          run yourself (see <code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">server/sync-server.mjs</code>
+          {' '}or the included Docker setup). No third-party service is involved; nothing leaves your infrastructure.
+        </p>
+        {collabEnabled && (
+          <input
+            className={`${inputClass} w-full`}
+            value={syncServerUrl}
+            onChange={(e) => setSyncServerUrl(e.target.value)}
+            placeholder="ws://localhost:1234"
+          />
+        )}
+      </div>
+
+      <AiPreferences />
+    </div>
+  );
+}
+
+function AiPreferences() {
+  const aiProvider = useStore((s) => s.aiProvider);
+  const setAiProvider = useStore((s) => s.setAiProvider);
+  const ollamaModel = useStore((s) => s.ollamaModel);
+  const setOllamaModel = useStore((s) => s.setOllamaModel);
+  const [status, setStatus] = useState<AiStatus | null | 'loading'>('loading');
+
+  useEffect(() => {
+    let live = true;
+    fetchAiStatus().then((st) => {
+      if (!live) return;
+      setStatus(st);
+      // Pick the first local model so Ollama works without another click.
+      if (st?.ollama.models.length && !useStore.getState().ollamaModel) setOllamaModel(st.ollama.models[0]);
+    });
+    return () => {
+      live = false;
+    };
+  }, [setOllamaModel]);
+
+  const st = status === 'loading' ? null : status;
+  const statusLine =
+    status === 'loading'
+      ? 'Checking the AI server…'
+      : !st
+        ? 'AI server not running. Start it with npm run ai-server.'
+        : aiProvider === 'claude'
+          ? st.claude.configured
+            ? `Ready: ${st.claude.model}.`
+            : 'The AI server has no Claude credentials. Set ANTHROPIC_API_KEY where it runs.'
+          : aiProvider === 'ollama'
+            ? st.ollama.reachable
+              ? `Ollama is running with ${st.ollama.models.length} model${st.ollama.models.length === 1 ? '' : 's'}.`
+              : 'Ollama is not reachable from the AI server.'
+            : 'AI features are hidden.';
+  const ok = st && ((aiProvider === 'claude' && st.claude.configured) || (aiProvider === 'ollama' && st.ollama.reachable));
+
+  return (
+    <div className="border-t border-neutral-200 pt-4 dark:border-neutral-700">
+      <label className="mb-1 block text-xs font-medium text-neutral-600 dark:text-neutral-300">AI assistant</label>
+      <p className="mb-2 text-[11px] text-neutral-400">
+        Powers extraction, questions, board review and briefings. Requests go through the AI server
+        (<code className="rounded bg-neutral-100 px-1 dark:bg-neutral-800">server/ai-server.mjs</code>), which holds the credentials.
+      </p>
+      <div className="mb-2 flex gap-2">
+        {(
+          [
+            ['claude', 'Claude'],
+            ['ollama', 'Local (Ollama)'],
+            ['off', 'Off'],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            onClick={() => setAiProvider(id)}
+            aria-pressed={aiProvider === id}
+            className={`rounded-md border px-3 py-1.5 text-sm ${
+              aiProvider === id
+                ? 'border-neutral-900 bg-neutral-900 text-white dark:border-white dark:bg-white dark:text-neutral-900'
+                : 'border-neutral-300 text-neutral-600 dark:border-neutral-600 dark:text-neutral-300'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {aiProvider === 'ollama' && (
+        <select
+          aria-label="Ollama model"
+          className={`${inputClass} mb-2 w-full`}
+          value={ollamaModel}
+          onChange={(e) => setOllamaModel(e.target.value)}
+        >
+          {!st?.ollama.models.includes(ollamaModel) && <option value={ollamaModel}>{ollamaModel || 'Choose a model'}</option>}
+          {st?.ollama.models.map((m) => (
+            <option key={m} value={m}>
+              {m}
+            </option>
+          ))}
+        </select>
+      )}
+      <p className={`text-[11px] ${ok ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-500'}`}>{statusLine}</p>
     </div>
   );
 }
